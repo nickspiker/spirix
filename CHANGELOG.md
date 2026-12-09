@@ -4,6 +4,8 @@ All notable changes to Spirix are documented here.
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-08
+
 ### Fixed
 - `pow` with an integer exponent whose magnitude reaches 2^(FRAC + EXP) no longer runs its squaring loop once per bit of the exponent's value (2^31 iterations at F5E5, effectively endless at F6E6 and F7E7). At that size the exponent is even and the result escapes for every base whose magnitude is not 1, so it resolves by dominance, as the -2^MAX_EXP case already did; Circle `pow` returns its transfinite-power undefined there. Below the cutoff the loop runs at most FRAC + EXP + 1 times.
 - `Display` of a normal Circle within FRAC of the exponent floor never returned: its components came back as vanished Scalar views and the fixed-notation digit loop had no end. Such a Circle now formats one exponent width up (value and digit count unchanged); at the widest exponent each component prints as a vanished Scalar.

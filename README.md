@@ -816,7 +816,7 @@ These undefined states propagate thru operations, preserving the first cause of 
 
 ```toml
 [dependencies]
-spirix = "0.1.3"
+spirix = "0.1.4"
 ```
 
 The crate is `no_std`. Three features:
