@@ -5,6 +5,15 @@ All notable changes to Spirix are documented here.
 ## [Unreleased]
 
 ### Fixed
+- `pow` with an integer exponent whose magnitude reaches 2^(FRAC + EXP) no longer runs its squaring loop once per bit of the exponent's value (2^31 iterations at F5E5, effectively endless at F6E6 and F7E7). At that size the exponent is even and the result escapes for every base whose magnitude is not 1, so it resolves by dominance, as the -2^MAX_EXP case already did; Circle `pow` returns its transfinite-power undefined there. Below the cutoff the loop runs at most FRAC + EXP + 1 times.
+- `Display` of a normal Circle within FRAC of the exponent floor never returned: its components came back as vanished Scalar views and the fixed-notation digit loop had no end. Such a Circle now formats one exponent width up (value and digit count unchanged); at the widest exponent each component prints as a vanished Scalar.
+
+## [0.1.3] - 2026-10-20
+
+### Added
+- `Display` for Scalar takes the alternate flag: `{:#}` emits each digit N as the codepoint U+0010 + N instead of ASCII, for a consumer whose font draws its own numerals there. Bases 2 to 16 only; above that the flag is ignored. `{:#?}` (coloured Debug) is unchanged.
+
+### Fixed
 - Circle `<<`, `>>`, `<<=`, `>>=` still used the pre-AMBIG=0 sign-flip overflow tests, getting about half of all (exponent, shift) pairs wrong since 0.1.0: crossing 1.0 upward exploded (0.75 << 1), landing at or below [1, 2) from above vanished (3 >> 1, and x >> 0 for x in [1, 2)), and real overflow/underflow past the cycle edge wrapped silently to the far end of the range (2^126 << 3 gave 2^-127). Now mirrors the Scalar shift: cycle-widened position compared against the widened bounds, escapes keep the phase (exploded = fractions as-is, vanished = fractions >> 1). Scalar shifts were unaffected. Exhaustive regression sweep in `tests/shift_sweep.rs`.
 - Circle add/sub (all six Circle/Scalar mixes) had no underflow check: near-cancellation at the bottom of the exponent range wrapped the exponent around the cycle, returning a normal value near 2^123 (or exploded) where the result should vanish. One shared bounds-checked tail now serves all six.
 - Circle negate/conjugate vanished one binade early at the bottom of the range (`-x` at stored exponent 2), and an all-ones component renormalized one binade too far, halving the value.
@@ -34,6 +43,10 @@ All notable changes to Spirix are documented here.
 
 ### Deprecated
 - `Scalar::normalize` is now a no-op: under N0 every bit pattern at a normal exponent is already canonical, and the old body corrupted values (1.5 became -0.5).
+
+## [0.1.2] - 2026-08-29
+
+No library change: the version number only.
 
 ## [0.1.1] - 2026-07-04
 

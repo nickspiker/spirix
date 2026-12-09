@@ -249,13 +249,17 @@
 //! # let _ = (HighPrecisionNearOne::ONE, ScientificNotation::ONE, RoughApproximation::ONE);
 //! ```
 //!
-//! | Type   | Precision (decimal digits) | Range                    |
-//! |--------|----------------------------|--------------------------|
-//! | F3E3   | 2.1 digits                 | 10^±38.5                 |
-//! | F4E4   | 4.5 digits                 | 10^±9860                 |
-//! | F5E5   | 9.3 digits                 | 10^(10^8.81)             |
-//! | F6E6   | 18.9 digits                | 10^(10^18.4)             |
-//! | F7E7   | 38.2 digits                | 10^(10^37.7)             |
+//! | Type   | Precision, Scalar / Circle (decimal digits) | Range                    |
+//! |--------|---------------------------------------------|--------------------------|
+//! | F3E3   | 2.4 / 2.1 digits                            | 10^±38.5                 |
+//! | F4E4   | 4.8 / 4.5 digits                            | 10^±9864                 |
+//! | F5E5   | 9.6 / 9.3 digits                            | 10^±(10^8.81)            |
+//! | F6E6   | 19.2 / 18.9 digits                          | 10^±(10^18.4)            |
+//! | F7E7   | 38.5 / 38.2 digits                          | 10^±(10^37.7)            |
+//!
+//! ## Cargo Features
+//!
+//! The crate is `no_std`. `alloc` (default) gates `Display` and `Debug` formatting and the experimental [`tensor`] module, `rand` (default) gates `random()` and `random_gauss()`, and `prime` (off by default) gates `Scalar::is_prime()`.
 //!
 //! ## Extra Features!
 //!

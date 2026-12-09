@@ -101,15 +101,15 @@ Both types are parameterized to allow independent selection of fraction and expo
 Spirix provides a flexible configuration system allowing independent selection of fraction and exponent sizes. This enables applications to precisely tune numerical behavior based on their specific needs.
 
 
-Precision shown as Scalar / Circle digits per component (floored).
+Columns: precision as Scalar / Circle decimal digits per component (floored). Rows: approximate range of normal magnitudes.
 
 | | 2.4 / 2.1 digits | 4.8 / 4.5 digits | 9.6 / 9.3 digits | 19.2 / 18.9 digits | 38.5 / 38.2 digits |
 |-------|-----------|-----------|-----------|-----------|-----------|
-| 10^±2.1 | F3E3<br>⟨i8, i8⟩ | F4E3<br>⟨i16, i8⟩ | F5E3<br>⟨i32, i8⟩ | F6E3<br>⟨i64, i8⟩ | F7E3<br>⟨i128, i8⟩ |
-| 10^±4.5 | F3E4<br>⟨i8, i16⟩ | F4E4<br>⟨i16, i16⟩ | F5E4<br>⟨i32, i16⟩ | F6E4<br>⟨i64, i16⟩ | F7E4<br>⟨i128, i16⟩ |
-| 10^±9.3 | F3E5<br>⟨i8, i32⟩ | F4E5<br>⟨i16, i32⟩ | F5E5<br>⟨i32, i32⟩ | F6E5<br>⟨i64, i32⟩ | F7E5<br>⟨i128, i32⟩ |
-| 10^±18.9 | F3E6<br>⟨i8, i64⟩ | F4E6<br>⟨i16, i64⟩ | F5E6<br>⟨i32, i64⟩ | F6E6<br>⟨i64, i64⟩ | F7E6<br>⟨i128, i64⟩ |
-| 10^±38.2 | F3E7<br>⟨i8, i128⟩ | F4E7<br>⟨i16, i128⟩ | F5E7<br>⟨i32, i128⟩ | F6E7<br>⟨i64, i128⟩ | F7E7<br>⟨i128, i128⟩ |
+| 10^±38.5 | F3E3<br>⟨i8, i8⟩ | F4E3<br>⟨i16, i8⟩ | F5E3<br>⟨i32, i8⟩ | F6E3<br>⟨i64, i8⟩ | F7E3<br>⟨i128, i8⟩ |
+| 10^±9864 | F3E4<br>⟨i8, i16⟩ | F4E4<br>⟨i16, i16⟩ | F5E4<br>⟨i32, i16⟩ | F6E4<br>⟨i64, i16⟩ | F7E4<br>⟨i128, i16⟩ |
+| 10^±(10^8.81) | F3E5<br>⟨i8, i32⟩ | F4E5<br>⟨i16, i32⟩ | F5E5<br>⟨i32, i32⟩ | F6E5<br>⟨i64, i32⟩ | F7E5<br>⟨i128, i32⟩ |
+| 10^±(10^18.4) | F3E6<br>⟨i8, i64⟩ | F4E6<br>⟨i16, i64⟩ | F5E6<br>⟨i32, i64⟩ | F6E6<br>⟨i64, i64⟩ | F7E6<br>⟨i128, i64⟩ |
+| 10^±(10^37.7) | F3E7<br>⟨i8, i128⟩ | F4E7<br>⟨i16, i128⟩ | F5E7<br>⟨i32, i128⟩ | F6E7<br>⟨i64, i128⟩ | F7E7<br>⟨i128, i128⟩ |
 
 Scalar values are calculated as:
 ```
@@ -228,6 +228,7 @@ Escape-class Circles include the unit-direction (phase) digits because that's th
 | `{:.36}` | Base 36 | `+73` |
 | `{:N}` | Width = N digits | `{:4}` → `+255`, `{:2}` → `+2.5×A^+2` |
 | `{:N.B}` | N digits in base B | `{:16.16}` for 16 hex digits |
+| `{:#}` | Scalar only: digits emitted as the codepoints U+0010 + digit instead of ASCII, for a font that draws its own numerals there; bases 2-16, ignored above | `+` then U+0012 U+0015 U+0015 |
 | `{:?}` | Debug (raw bits) | binary representation of fraction and exponent |
 | `{:#?}` | Debug (colourized) | binary with class markers |
 
@@ -267,7 +268,7 @@ Integer casts (`to_i32()` etc.) **floor** rather than truncate (`(-2.9).to_i32()
 Sub-state tags like `[℘ +⬆]` identify the *reason* the result is undefined and are
 catalogued in the [Undefined State Catalog](#undefined-state-catalog).
 
-**Reading the tables.** Binary tables are `row OP col → result`. When a cell lists
+**Reading the tables.** Binary tables are `col OP row → result`: the column label is the left operand and the row label the right one (the subtrahend, the divisor, the period). The Power table is the exception, with the base in the row and the exponent in the column. When a cell lists
 several classes (e.g. `[#], [↓], [↑]`), any of them is possible depending on the
 exact magnitudes involved. Cells written `X / Y` resolve to `X` when signs agree
 and `Y` when they differ. Unary tables read `Input → Output`; signed classes are
@@ -403,8 +404,9 @@ The indeterminate forms are `[0] ÷ [0]` / `[↓] ÷ [↓]` (`[℘ ⬇/⬇]`) an
 
 #### Proper Modulus
 
-Sign of the result follows the period, not the moduland, so `[↑] % [↓]`
-resolves to `[↓]` when signs agree and `[#]` when they don't. Row header
+Each cell shows `col % row` (the row label is the period). Sign of the result
+follows the period, not the moduland, so `[↓] % [↑]` resolves to `[↓]` when
+signs agree and `[↑]` when they don't. Row header
 distinguishes `[↑]` vs `[∞]` even when output tags are identical, because the
 undefined sub-states differ.
 
@@ -425,7 +427,7 @@ Escaped bases resolve much further than a blanket undefined, because the escape 
 
 - **integer p**: `(m·2^E)^p = m^p · 2^(pE)`: `pE` is still an integer, still hidden, so class, parity sign, AND phase all survive thru the multiply chain. `x^1 ≡ x` holds for escaped values, and `pow(x, 2) ≡ x.square()`.
 - **non-integer |p| > 1, positive base**: the class is determinate (`tiny^p` stays tiny, `huge^p` stays huge; `p < 0` inverts thru the reciprocal) but the fractional part of `pE` bleeds into the significand with `E` unknown, so the phase is honestly lost → canonical escaped. (A Circle does better: its angle rotates to `p·θ` without touching the hidden magnitude, so escaped Circles keep exact orientation even here.)
-- **non-integer 0 < |p| < 1**: `tiny^p` can re-enter normal range (`(2^-1000)^0.01 = 2^-10`), so the class itself is indeterminate → `℘⬇^` / `℘⬆^`.
+- **non-integer 0 < |p| < 1**: `tiny^p` can re-enter normal range (`(2^-1000)^0.01 = 2^-10`), so the class itself is indeterminate → `℘↓^` / `℘⬆^`.
 - **escaped exponent**: magnitude dominance resolves a positive base (`↓^↑ = ↓`, `↓^-↑ = ↑`), but a transfinite exponent's parity is unknowable, so a negative base → `℘^⬆`.
 
 Reading: columns are the exponent's class (`[±#]` = normal split by sign where it matters); `X / Y` resolves to `X` for a positive exponent and `Y` for a negative one.
@@ -433,9 +435,9 @@ Reading: columns are the exponent's class (`[±#]` = normal split by sign where 
 | ^ | [0] | [↓] | [#] | [↑] | [∞] | [℘?] |
 |---|-----|-----|-----|-----|-----|------|
 | **base [0]** | [#] =1 | [0] / [∞] | [0] / [∞] | [0] / [∞] | [0] / [∞] | [℘?] |
-| **base [↓]** | [#] =1 | [℘^⬇] | int p: [↓] / [↑] with phase · frac \|p\|>1: [↓] / [↑] canonical · frac \|p\|<1: [℘⬇^] | [↓] / [↑] (neg base: [℘^⬆]) | [℘^⬆] | [℘?] |
-| **base [#]** | [#] =1 | [℘^⬇] | [#], [↓], [↑] (neg base, frac p: [℘-^]) | [℘^⬆] | [℘^⬆] | [℘?] |
-| **base [↑]** | [#] =1 | [℘^⬇] | int p: [↑] / [↓] with phase · frac \|p\|>1: [↑] / [↓] canonical · frac \|p\|<1: [℘⬆^] | [↑] / [↓] (neg base: [℘^⬆]) | [℘^⬆] | [℘?] |
+| **base [↓]** | [#] =1 | [℘^↓] | int p: [↓] / [↑] with phase · frac \|p\|>1: [↓] / [↑] canonical · frac \|p\|<1: [℘↓^] | [↓] / [↑] (neg base: [℘^⬆]) | [℘^⬆] | [℘?] |
+| **base [#]** | [#] =1 | [℘^↓] | [#], [↓], [↑] (neg base, frac p: [℘-^]) | [℘^⬆] | [℘^⬆] | [℘?] |
+| **base [↑]** | [#] =1 | [℘^↓] | int p: [↑] / [↓] with phase · frac \|p\|>1: [↑] / [↓] canonical · frac \|p\|<1: [℘⬆^] | [↑] / [↓] (neg base: [℘^⬆]) | [℘^⬆] | [℘?] |
 | **base [∞]** | [#] =1 | [∞] / [0] | [∞] / [0] | [∞] / [0] | [∞] / [0] | [℘?] |
 | **[℘¿]** | [℘¿] | [℘¿] | [℘¿] | [℘¿] | [℘¿] | [℘?] |
 
@@ -501,12 +503,12 @@ at `x = 1`.
 | Input | Output |
 |-------|--------|
 | `[0]` | `[∞]` (singular infinity, log(0) is unbounded) |
-| `[+↓]` | `[℘ log↓]` (vanished-domain log undefined sub-state) |
-| `[-↓]` | `[℘ log-]` |
+| `[+↓]` | `[℘ ⬇@]` |
+| `[-↓]` | `[℘ -@]` |
 | `[+#]` | `[-#], [0], [+#]` (sign depends on whether input < 1, = 1, or > 1) |
-| `[-#]` | `[℘ log-]` |
-| `[+↑]` | `[℘ log↑]` |
-| `[-↑]` | `[℘ log-]` |
+| `[-#]` | `[℘ -@]` |
+| `[+↑]` | `[℘ ⬆@]` |
+| `[-↑]` | `[℘ -@]` |
 | `[∞]` | `[∞]` |
 | `[℘?]` | `[℘?]` |
 
@@ -523,7 +525,7 @@ to `[0]` (e^-∞ = 0); `[+↑]` can't resolve without magnitude.
 | `[-↓]` | `[+#]` (≈ 1, slightly below) |
 | `[+#]` | `[+#]` or `[+↑]` (large positive input may overflow) |
 | `[-#]` | `[+#]` or `[+↓]` or `[0]` (large negative input may underflow) |
-| `[+↑]` | `[℘ pow↑]` |
+| `[+↑]` | `[℘ ^⬆]` |
 | `[-↑]` | `[0]` (e^-∞ = 0) |
 | `[∞]` | `[∞]` |
 | `[℘?]` | `[℘?]` |
@@ -557,8 +559,8 @@ odd multiples of π/2 (normal inputs near those poles can escape to any class).
 | `[+↓]` | `[+↓]` (≈ x for small x) |
 | `[-↓]` | `[-↓]` |
 | `[+#]` \| `[-#]` | `[0]`, `[±↓]`, `[±#]` (any value in `[-1, 1]`, depends on angle) |
-| `[±↑]` | `[℘ sin↑]` (phase unresolvable) |
-| `[∞]` | `[℘ sin∞]` |
+| `[±↑]` | `[℘ s]` (phase unresolvable) |
+| `[∞]` | `[℘ s]` |
 | `[℘?]` | `[℘?]` |
 
 ##### `cos` (output ∈ [-1, 1])
@@ -568,8 +570,8 @@ odd multiples of π/2 (normal inputs near those poles can escape to any class).
 | `[0]` | `[+#]` (= 1) |
 | `[±↓]` | `[+#]` (≈ 1) |
 | `[+#]` \| `[-#]` | `[-#]`, `[0]`, `[±↓]`, `[+#]` (any value in `[-1, 1]`) |
-| `[±↑]` | `[℘ cos↑]` |
-| `[∞]` | `[℘ cos∞]` |
+| `[±↑]` | `[℘ c]` |
+| `[∞]` | `[℘ c]` |
 | `[℘?]` | `[℘?]` |
 
 ##### `tan` (unbounded; poles at odd multiples of π/2)
@@ -580,8 +582,8 @@ odd multiples of π/2 (normal inputs near those poles can escape to any class).
 | `[+↓]` | `[+↓]` |
 | `[-↓]` | `[-↓]` |
 | `[+#]` \| `[-#]` | `[±#]`, `[±↓]`, `[±↑]`, `[∞]` (near-pole inputs escape) |
-| `[±↑]` | `[℘ tan↑]` |
-| `[∞]` | `[℘ tan∞]` |
+| `[±↑]` | `[℘ t]` |
+| `[∞]` | `[℘ t]` |
 | `[℘?]` | `[℘?]` |
 
 ##### `asin` (domain |x| ≤ 1, output ∈ [-π/2, π/2])
@@ -591,9 +593,9 @@ odd multiples of π/2 (normal inputs near those poles can escape to any class).
 | `[0]` | `[0]` |
 | `[+↓]` | `[+↓]` |
 | `[-↓]` | `[-↓]` |
-| `[+#]` | `[+#]` if ≤ 1, else `[℘ asin>1]` |
-| `[-#]` | `[-#]` if ≥ -1, else `[℘ asin>1]` |
-| `[±↑]` \| `[∞]` | `[℘ asin>1]` (always out of domain) |
+| `[+#]` | `[+#]` if ≤ 1, else `[℘ S]` |
+| `[-#]` | `[-#]` if ≥ -1, else `[℘ S]` |
+| `[±↑]` \| `[∞]` | `[℘ S]` (always out of domain) |
 | `[℘?]` | `[℘?]` |
 
 ##### `acos` (domain |x| ≤ 1, output ∈ [0, π])
@@ -602,9 +604,9 @@ odd multiples of π/2 (normal inputs near those poles can escape to any class).
 |-------|--------|
 | `[0]` | `[+#]` (= π/2) |
 | `[±↓]` | `[+#]` (≈ π/2) |
-| `[+#]` | `[0]` or `[+#]` if ≤ 1, else `[℘ acos>1]` (acos(1) = 0) |
-| `[-#]` | `[+#]` if ≥ -1, else `[℘ acos>1]` |
-| `[±↑]` \| `[∞]` | `[℘ acos>1]` |
+| `[+#]` | `[0]` or `[+#]` if ≤ 1, else `[℘ C]` (acos(1) = 0) |
+| `[-#]` | `[+#]` if ≥ -1, else `[℘ C]` |
+| `[±↑]` \| `[∞]` | `[℘ C]` |
 | `[℘?]` | `[℘?]` |
 
 ##### `atan` (no domain restriction, output ∈ (-π/2, π/2))
@@ -618,13 +620,15 @@ odd multiples of π/2 (normal inputs near those poles can escape to any class).
 | `[-#]` | `[-#]` |
 | `[+↑]` | `[+#]` (→ π/2) |
 | `[-↑]` | `[-#]` (→ -π/2) |
-| `[∞]` | `[℘ atan∞]` (unsigned infinity, direction undetermined) |
+| `[∞]` | `[℘ ±∅]` (unsigned infinity, direction undetermined) |
 | `[℘?]` | `[℘?]` |
 
 Hyperbolic variants (`sinh`/`cosh`/`tanh`) follow the unbounded-growth pattern of
 `exp`/`powb` on magnitude rather than the wrapping pattern of their circular
-counterparts, so their class tables match the `exp` table with appropriate sign
-handling.
+counterparts, and an escaped input keeps its class: `sinh` maps `[±↓]` to `[±↓]`
+and `[±↑]` to `[±↑]`, `cosh` maps `[±↓]` to 1 and `[±↑]` to `[+↑]`, and both
+map `[∞]` to `[∞]`. `tanh` maps `[±↓]` to `[±↓]`, saturates `[±↑]` to ±1, and
+returns `[℘ ±∅]` for `[∞]`.
 
 Spirix Rust native operations supported:
 
@@ -641,7 +645,6 @@ let remainder = a % b;           // Mathematical remainder
 let component_mod = a.modulo(b); // Component-wise remainder (for Circle)
 let negated = -a;     // Negation
 let reciprocal = a.reciprocal();  // 1/a
-```
 
 // Safe aligned bitwise operations
 let bit_and = a & b;      // Bitwise AND
@@ -694,9 +697,9 @@ let atan2 = y.atan2(x);    // Two-argument arctangent
 let hyperbolic_sine = x.sinh();             // Hyperbolic sine
 let hyperbolic_cosine = x.cosh();           // Hyperbolic cosine
 let hyperbolic_tangent = x.tanh();          // Hyperbolic tangent
-let inverse_hyperbolic_sine = x.asinh();    // Inverse hyperbolic sine
-let inverse_hyperbolic_cosine = x.acosh();  // Inverse hyperbolic cosine
-let inverse_hyperbolic_tangent = x.atanh(); // Inverse hyperbolic tangent
+let inverse_hyperbolic_sine = z.asinh();    // Inverse hyperbolic sine (Circle only)
+let inverse_hyperbolic_cosine = z.acosh();  // Inverse hyperbolic cosine (Circle only)
+let inverse_hyperbolic_tangent = z.atanh(); // Inverse hyperbolic tangent (Circle only)
 ```
 
 ## Integer-Related Operations
@@ -710,7 +713,7 @@ let fractional = x.frac();   // Part after decimal
 // Number properties
 let is_integer = x.is_integer();       // Checks if value is an integer
 let is_contiguous = x.is_contiguous(); // Checks if in contiguous range
-let is_prime = x.is_prime();           // Tests for primality
+let is_prime = x.is_prime();           // Tests for primality (needs the `prime` feature)
 ```
 
 ## Special Value Testing
@@ -731,7 +734,7 @@ let negative = x.is_negative(); // Less than Zero
 
 ## Random Number Generation
 ```rust
-// Random values
+// Random values (need the `rand` feature, on by default)
 let uniform = ScalarF5E3::random();        // Uniform over [-1, +1): exact -1 is drawable, +1 is not (two's-complement asymmetry). Fresh full-width significand at every scale, no zero-fill near zero; the sub-range tail becomes vanished-with-random-phase, never a silent zero.
 let gaussian = ScalarF6E4::random_gauss(); // Normal distribution
 
@@ -770,21 +773,25 @@ Spirix tracks the cause of undefined operations with specific bit patterns:
 | `℘ -⬆` | Finite value subtraction with transfinite value |
 | `℘ ⬆/⬆` | Transfinite value division by transfinite value |
 | `℘ ⬇/⬇` | Negligible value division by negligible value |
-| `℘ ⬆%` | Transfinite value modulus operation |
-| `℘ ⬆‰` | Transfinite value modulo operation |
-| `℘ %↓` | Finite value modulus with vanished value |
-| `℘ ‰↓` | Finite value modulo with vanished value |
-| `℘ %↑` | Modulus with exploded denominator and mismatched signs |
-| `℘ ‰↑` | Modulo with exploded denominator and mismatched signs |
+| `℘ ⬆%` | Transfinite numerator modulus |
+| `℘ ⬆‰` | Transfinite numerator modulo |
+| `℘ %↓` | Modulus with vanished period |
+| `℘ ‰↓` | Modulo with vanished period |
+| `℘ ↓%↓` | Vanished numerator modulus with vanished period |
+| `℘ ↓‰↓` | Vanished numerator modulo with vanished period |
+| `℘ %⬆` | Modulus with transfinite period (signless or mismatched signs) |
+| `℘ ‰⬆` | Modulo with transfinite period (signless or mismatched signs) |
+| `℘ ⬆%⬆` | Transfinite numerator modulus with transfinite period |
+| `℘ ⬆‰⬆` | Transfinite numerator modulo with transfinite period |
 | `℘ &` | Logical AND with escaped value |
 | `℘ \|` | Logical OR with escaped value |
 | `℘ ⊻` | Logical XOR with escaped value |
 | `℘ ⬇×⬆` | Negligible value multiplication with transfinite value |
 | `℘ ⬆×⬇` | Transfinite value multiplication with negligible value |
 | `℘ ⬆^` | Transfinite value raised to power |
-| `℘ ⬇^` | Vanished value raised to power |
+| `℘ ↓^` | Vanished value raised to power |
 | `℘ ^⬆` | Value raised to transfinite power |
-| `℘ ^⬇` | Value raised to vanished power |
+| `℘ ^↓` | Value raised to vanished power |
 | `℘ -^` | Negative value raised to irrational power |
 | `℘ @1` | Logarithm base One |
 | `℘ √-` | Square root of negative value |
@@ -804,6 +811,21 @@ Spirix tracks the cause of undefined operations with specific bit patterns:
 | `℘` | General undefined or unimplemented and extensions |
 
 These undefined states propagate thru operations, preserving the first cause of the undefined condition.
+
+## Cargo Features
+
+```toml
+[dependencies]
+spirix = "0.1.3"
+```
+
+The crate is `no_std`. Three features:
+
+| Feature | Default | What it gates |
+|---------|---------|---------------|
+| `alloc` | yes | `Display` and `Debug` formatting, and the experimental `spirix::tensor` module |
+| `rand` | yes | `random()` and `random_gauss()` on Scalar and Circle |
+| `prime` | no | `Scalar::is_prime()` |
 
 ## Basic Usage Examples
 
@@ -878,11 +900,11 @@ let mag = z.magnitude();   // 5
 use spirix::{Scalar, ScalarF5E3};
 
 // Create escaped values
-let huge = ScalarF5E3::MAX * 2;
+let huge = ScalarF5E3::MAX * 2_i8;
 assert!(huge.exploded());
 assert!(huge.is_positive());
 
-let tiny = ScalarF5E3::MIN_POS / 42;
+let tiny = ScalarF5E3::MIN_POS / 42_i8;
 assert!(tiny.vanished());
 assert!(tiny.is_positive());
 
@@ -891,9 +913,13 @@ let still_exploded = huge * 3;  // Still exploded
 let neg_huge = huge * -1;       // Negative exploded
 let zero_like = huge * 0;       // Actual zero
 
+// Division by Zero is Infinity
+let div_by_zero = ScalarF5E3::ONE / 0_i8;
+assert!(div_by_zero.is_infinite());
+
 // Undefined states
-let div_by_zero = ScalarF5E3::ONE / 0;
-assert!(div_by_zero.is_undefined());
+let value = ScalarF5E3::ZERO / 0_i8; // 0/0
+assert!(value.is_undefined());
 
 // Checking value state
 if value.is_normal() {
@@ -961,7 +987,7 @@ IEEE-754 violates this fundamental property, while Spirix preserves it:
 
 ```rust
 let tiny_ieee = f64::MIN_POSITIVE * f64::MIN_POSITIVE;  // Underflows to 0
-assert!(tiny_ieee.is_zero());
+assert!(tiny_ieee == 0.);
 
 let tiny_scalar = ScalarF7E5::MIN_POS.square(); // Returns a vanished scalar, not Zero
 assert!(!tiny_scalar.is_zero());
