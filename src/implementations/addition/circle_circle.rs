@@ -1,65 +1,12 @@
 use crate::core::integer::*;
 use crate::core::undefined::*;
 use crate::{Circle, CircleConstants, Integer, Scalar, ScalarConstants};
-use core::ops::*;
-use i256::I256;
-use num_traits::{AsPrimitive, WrappingAdd, WrappingMul, WrappingNeg, WrappingSub};
+use crate::core::integer::Cast;
 #[allow(private_bounds)]
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Circle<F, E>
+impl<F: Integer, E: Integer> Circle<F, E>
 where
     Circle<F, E>: CircleConstants,
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     /// Adds this Circle to another Circle
     ///
@@ -114,19 +61,19 @@ where
 
             let exp_diff = big.exponent.wrapping_sub(&small.exponent);
             // Under cmp_unsigned ordering, exp_diff (interpreted unsigned) is non-negative. If the unsigned diff exceeds FRAC_BITS, small is negligible against big.
-            let frac_bits_e: E = Self::fraction_bits().as_();
-            if exp_diff.into_unsigned() >= frac_bits_e.into_unsigned() {
-                return *big;
-            }
-
+            // The gap as a count, not as an E: a fraction's width need not fit the exponent type (256 bits against an i8), and the wrapped difference read signed turns negative past E::MAX.
+            let shift: isize = exp_diff.into_unsigned().saturate();
+            // Alignment in the double-width workspace. A component has FRAC - 1 bits of headroom above it, so the big operand is raised by the gap up to that, and past that the small one comes down the rest of the way. Coming down is an arithmetic shift, a floor, and a floor added to an integer is the floor of the sum: each component is the floored exact sum at every gap, as in Scalar add. A small operand far below the last place leaves a component as it is when it adds to it and takes it to the value just below when it takes from it.
+            let headroom = Self::fraction_bits().wrapping_sub(1);
+            let raise = if shift < headroom { shift } else { headroom };
+            let lower = shift.wrapping_sub(raise);
             // AMBIG=0 native unified pipeline (mirrors Scalar add). Circle's N1 inflation is sign_extend — the explicit sign bit at MSB means widening preserves the signed value without needing the XOR mask Scalar's N0 inflate applies.
-            let shift: isize = exp_diff.saturate();
-            let big_r = big.real.sign_extend().w_shl(shift);
-            let big_i = big.imaginary.sign_extend().w_shl(shift);
+            let big_r = big.real.sign_extend().w_shl(raise);
+            let big_i = big.imaginary.sign_extend().w_shl(raise);
             let small_r = small.real.sign_extend();
             let small_i = small.imaginary.sign_extend();
-            let result_r = big_r.w_add(small_r);
-            let result_i = big_i.w_add(small_i);
+            let result_r = big_r.w_add(small_r.w_shr(lower));
+            let result_i = big_i.w_add(small_i.w_shr(lower));
 
             if result_r.w_is_zero() && result_i.w_is_zero() {
                 return Self::ZERO;
@@ -136,7 +83,7 @@ where
             let leading_i = result_i.leading_same();
             let leading = leading_r.min(leading_i);
 
-            // Result exp = small.exp + delta. Carry can only step one past big.exp, but cancellation can drop the result below the cycle's bottom, so circle_sum_settle bounds-checks both ends.
+            // Result exp = the workspace's unit position + delta. Carry can only step one past big.exp, but cancellation can drop the result below the cycle's bottom, so circle_sum_settle bounds-checks both ends.
             let fb = Self::fraction_bits();
             let delta: isize = fb.wrapping_sub(leading).wrapping_add(1);
 
@@ -155,7 +102,7 @@ where
             return Self::circle_sum_settle(
                 canonical_r.deflate(),
                 canonical_i.deflate(),
-                small.exponent,
+                big.exponent.cycle_widen().w_sub(raise.as_()),
                 delta,
             );
         }
@@ -220,11 +167,12 @@ where
         *self
     }
 
-    /// Places a canonical N1 sum at stored position `small_exp + delta`, escaping past either end of the exponent cycle. Shared tail of every Circle add/sub variant.
-    pub(crate) fn circle_sum_settle(real: F, imaginary: F, small_exp: E, delta: isize) -> Self {
+    /// Places a canonical N1 sum at stored position `base_pos + delta`, where `base_pos` is the cycle position of the workspace's unit (the big operand's, less what it was raised by), escaping past either end of the exponent cycle. Shared tail of every Circle add/sub variant.
+    pub(crate) fn circle_sum_settle(real: F, imaginary: F, base_pos: <E as Inflate>::Wide, delta: isize) -> Self {
         // delta = FRAC + 1 - leading stays within [1 - FRAC, FRAC - 1] (the wide sum never fills its top two bits), so it fits E at every width including F7E3.
-        let delta_e: E = delta.as_();
-        let stored_pos = small_exp.cycle_widen().w_add(delta_e.sign_extend());
+        // The delta goes into the exponent's double width directly: it is counted in fraction bits, which need not fit E itself.
+        let w_delta: <E as Inflate>::Wide = delta.as_();
+        let stored_pos = base_pos.w_add(w_delta);
         if stored_pos > Self::max_exponent().cycle_widen() {
             return Self {
                 real,

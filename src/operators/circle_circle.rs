@@ -1,66 +1,13 @@
 use crate::core::integer::*;
 use crate::{operators::*, Circle, CircleConstants, Scalar, ScalarConstants};
 use core::ops::*;
-use i256::I256;
-use num_traits::{AsPrimitive, WrappingAdd, WrappingMul, WrappingNeg, WrappingSub};
 macro_rules! impl_circle_op {
     ($trait:ident, $method:ident, $circle_method:ident) => {
         // &Circle op &Circle
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait for &Circle<F, E>
+        impl<F: Integer, E: Integer> $trait for &Circle<F, E>
         where
             Circle<F, E>: CircleConstants,
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Circle<F, E>;
             fn $method(self, rhs: Self) -> Self::Output {
@@ -69,61 +16,10 @@ macro_rules! impl_circle_op {
         }
 
         // &Circle op &mut Circle
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<&mut Circle<F, E>> for &Circle<F, E>
+        impl<F: Integer, E: Integer> $trait<&mut Circle<F, E>> for &Circle<F, E>
         where
             Circle<F, E>: CircleConstants,
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Circle<F, E>;
             fn $method(self, rhs: &mut Circle<F, E>) -> Self::Output {
@@ -132,61 +28,10 @@ macro_rules! impl_circle_op {
         }
 
         // &mut Circle op &Circle
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<&Circle<F, E>> for &mut Circle<F, E>
+        impl<F: Integer, E: Integer> $trait<&Circle<F, E>> for &mut Circle<F, E>
         where
             Circle<F, E>: CircleConstants,
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Circle<F, E>;
             fn $method(self, rhs: &Circle<F, E>) -> Self::Output {
@@ -195,61 +40,10 @@ macro_rules! impl_circle_op {
         }
 
         // &mut Circle op &mut Circle
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait for &mut Circle<F, E>
+        impl<F: Integer, E: Integer> $trait for &mut Circle<F, E>
         where
             Circle<F, E>: CircleConstants,
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Circle<F, E>;
             fn $method(self, rhs: Self) -> Self::Output {
@@ -258,61 +52,10 @@ macro_rules! impl_circle_op {
         }
 
         // Circle op &Circle
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<&Circle<F, E>> for Circle<F, E>
+        impl<F: Integer, E: Integer> $trait<&Circle<F, E>> for Circle<F, E>
         where
             Circle<F, E>: CircleConstants,
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Circle<F, E>;
             fn $method(self, rhs: &Circle<F, E>) -> Self::Output {
@@ -321,61 +64,10 @@ macro_rules! impl_circle_op {
         }
 
         // Circle op &mut Circle
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<&mut Circle<F, E>> for Circle<F, E>
+        impl<F: Integer, E: Integer> $trait<&mut Circle<F, E>> for Circle<F, E>
         where
             Circle<F, E>: CircleConstants,
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Circle<F, E>;
             fn $method(self, rhs: &mut Circle<F, E>) -> Self::Output {
@@ -384,61 +76,10 @@ macro_rules! impl_circle_op {
         }
 
         // Circle op Circle
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait for Circle<F, E>
+        impl<F: Integer, E: Integer> $trait for Circle<F, E>
         where
             Circle<F, E>: CircleConstants,
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Circle<F, E>;
             fn $method(self, rhs: Self) -> Self::Output {
@@ -447,61 +88,10 @@ macro_rules! impl_circle_op {
         }
 
         // &Circle op Circle
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<Circle<F, E>> for &Circle<F, E>
+        impl<F: Integer, E: Integer> $trait<Circle<F, E>> for &Circle<F, E>
         where
             Circle<F, E>: CircleConstants,
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Circle<F, E>;
             fn $method(self, rhs: Circle<F, E>) -> Self::Output {
@@ -518,61 +108,10 @@ impl_circle_op!(Div, div, circle_divide_circle);
 impl_circle_op!(Rem, rem, circle_modulus_circle); // %
 
 #[allow(private_bounds)]
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Modulo<Circle<F, E>> for Circle<F, E>
+impl<F: Integer, E: Integer> Modulo<Circle<F, E>> for Circle<F, E>
 where
     Circle<F, E>: CircleConstants,
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     type Output = Circle<F, E>;
 
@@ -581,61 +120,10 @@ where
     }
 }
 #[allow(private_bounds)]
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Modulo<Circle<F, E>> for &Circle<F, E>
+impl<F: Integer, E: Integer> Modulo<Circle<F, E>> for &Circle<F, E>
 where
     Circle<F, E>: CircleConstants,
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     type Output = Circle<F, E>;
 
@@ -644,61 +132,10 @@ where
     }
 }
 #[allow(private_bounds)]
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Modulo<Circle<F, E>> for &mut Circle<F, E>
+impl<F: Integer, E: Integer> Modulo<Circle<F, E>> for &mut Circle<F, E>
 where
     Circle<F, E>: CircleConstants,
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     type Output = Circle<F, E>;
 
@@ -710,61 +147,10 @@ where
 macro_rules! impl_circle_assign_op {
     ($trait:ident, $method:ident, $circle_method:ident) => {
         // Circle op= &Circle
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<&Circle<F, E>> for Circle<F, E>
+        impl<F: Integer, E: Integer> $trait<&Circle<F, E>> for Circle<F, E>
         where
             Circle<F, E>: CircleConstants,
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             fn $method(&mut self, rhs: &Circle<F, E>) {
                 *self = self.$circle_method(rhs);
@@ -772,61 +158,10 @@ macro_rules! impl_circle_assign_op {
         }
 
         // Circle op= &mut Circle
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<&mut Circle<F, E>> for Circle<F, E>
+        impl<F: Integer, E: Integer> $trait<&mut Circle<F, E>> for Circle<F, E>
         where
             Circle<F, E>: CircleConstants,
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             fn $method(&mut self, rhs: &mut Circle<F, E>) {
                 *self = self.$circle_method(rhs);
@@ -834,61 +169,10 @@ macro_rules! impl_circle_assign_op {
         }
 
         // Circle op= Scalar
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<Circle<F, E>> for Circle<F, E>
+        impl<F: Integer, E: Integer> $trait<Circle<F, E>> for Circle<F, E>
         where
             Circle<F, E>: CircleConstants,
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             fn $method(&mut self, rhs: Circle<F, E>) {
                 *self = self.$circle_method(&rhs);
@@ -903,61 +187,10 @@ impl_circle_assign_op!(MulAssign, mul_assign, circle_multiply_circle);
 impl_circle_assign_op!(DivAssign, div_assign, circle_divide_circle);
 impl_circle_assign_op!(RemAssign, rem_assign, circle_modulus_circle);
 #[allow(private_bounds)]
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Power<Circle<F, E>> for Circle<F, E>
+impl<F: Integer, E: Integer> Power<Circle<F, E>> for Circle<F, E>
 where
     Circle<F, E>: CircleConstants,
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     type Output = Circle<F, E>;
     fn pow(&self, circle: Circle<F, E>) -> Self::Output {
@@ -967,61 +200,10 @@ where
 
 // Implement for &Circle -> Circle
 #[allow(private_bounds)]
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Power<&Circle<F, E>> for Circle<F, E>
+impl<F: Integer, E: Integer> Power<&Circle<F, E>> for Circle<F, E>
 where
     Circle<F, E>: CircleConstants,
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     type Output = Circle<F, E>;
     fn pow(&self, circle: &Circle<F, E>) -> Self::Output {
@@ -1031,61 +213,10 @@ where
 
 // Implement for Circle -> &Circle
 #[allow(private_bounds)]
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Power<Circle<F, E>> for &Circle<F, E>
+impl<F: Integer, E: Integer> Power<Circle<F, E>> for &Circle<F, E>
 where
     Circle<F, E>: CircleConstants,
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     type Output = Circle<F, E>;
     fn pow(&self, circle: Circle<F, E>) -> Self::Output {
@@ -1095,61 +226,10 @@ where
 
 // Implement for &Circle -> &Circle
 #[allow(private_bounds)]
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Power<&Circle<F, E>> for &Circle<F, E>
+impl<F: Integer, E: Integer> Power<&Circle<F, E>> for &Circle<F, E>
 where
     Circle<F, E>: CircleConstants,
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     type Output = Circle<F, E>;
     fn pow(&self, circle: &Circle<F, E>) -> Self::Output {
@@ -1157,61 +237,10 @@ where
     }
 }
 // &mut Circle op Circle
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Power<Circle<F, E>> for &mut Circle<F, E>
+impl<F: Integer, E: Integer> Power<Circle<F, E>> for &mut Circle<F, E>
 where
     Circle<F, E>: CircleConstants,
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     type Output = Circle<F, E>;
     fn pow(&self, circle: Circle<F, E>) -> Self::Output {
@@ -1220,61 +249,10 @@ where
 }
 
 // &mut Circle op &mut Circle
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Power<&mut Circle<F, E>> for &mut Circle<F, E>
+impl<F: Integer, E: Integer> Power<&mut Circle<F, E>> for &mut Circle<F, E>
 where
     Circle<F, E>: CircleConstants,
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     type Output = Circle<F, E>;
     fn pow(&self, circle: &mut Circle<F, E>) -> Self::Output {
@@ -1282,61 +260,10 @@ where
     }
 }
 #[allow(private_bounds)]
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Logarithm<Circle<F, E>> for Circle<F, E>
+impl<F: Integer, E: Integer> Logarithm<Circle<F, E>> for Circle<F, E>
 where
     Circle<F, E>: CircleConstants,
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     type Output = Circle<F, E>;
     fn log(&self, circle: Circle<F, E>) -> Self::Output {
@@ -1346,61 +273,10 @@ where
 
 // Implement for &Circle -> Circle
 #[allow(private_bounds)]
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Logarithm<&Circle<F, E>> for Circle<F, E>
+impl<F: Integer, E: Integer> Logarithm<&Circle<F, E>> for Circle<F, E>
 where
     Circle<F, E>: CircleConstants,
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     type Output = Circle<F, E>;
     fn log(&self, circle: &Circle<F, E>) -> Self::Output {
@@ -1410,61 +286,10 @@ where
 
 // Implement for Circle -> &Circle
 #[allow(private_bounds)]
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Logarithm<Circle<F, E>> for &Circle<F, E>
+impl<F: Integer, E: Integer> Logarithm<Circle<F, E>> for &Circle<F, E>
 where
     Circle<F, E>: CircleConstants,
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     type Output = Circle<F, E>;
     fn log(&self, circle: Circle<F, E>) -> Self::Output {
@@ -1474,61 +299,10 @@ where
 
 // Implement for &Circle -> &Circle
 #[allow(private_bounds)]
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Logarithm<&Circle<F, E>> for &Circle<F, E>
+impl<F: Integer, E: Integer> Logarithm<&Circle<F, E>> for &Circle<F, E>
 where
     Circle<F, E>: CircleConstants,
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     type Output = Circle<F, E>;
     fn log(&self, circle: &Circle<F, E>) -> Self::Output {
@@ -1536,61 +310,10 @@ where
     }
 }
 #[allow(private_bounds)]
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Logarithm<Circle<F, E>> for &mut Circle<F, E>
+impl<F: Integer, E: Integer> Logarithm<Circle<F, E>> for &mut Circle<F, E>
 where
     Circle<F, E>: CircleConstants,
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     type Output = Circle<F, E>;
 
@@ -1600,61 +323,10 @@ where
 }
 
 // &mut Circle op &mut Circle
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Logarithm<&mut Circle<F, E>> for &mut Circle<F, E>
+impl<F: Integer, E: Integer> Logarithm<&mut Circle<F, E>> for &mut Circle<F, E>
 where
     Circle<F, E>: CircleConstants,
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     type Output = Circle<F, E>;
     fn log(&self, circle: &mut Circle<F, E>) -> Self::Output {
@@ -1665,61 +337,10 @@ where
 macro_rules! impl_circle_bitwise_op {
     ($trait:ident, $method:ident, $circle_method:ident) => {
         // &Circle op &Circle
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait for &Circle<F, E>
+        impl<F: Integer, E: Integer> $trait for &Circle<F, E>
         where
             Circle<F, E>: CircleConstants,
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Circle<F, E>;
             fn $method(self, rhs: Self) -> Self::Output {
@@ -1728,61 +349,10 @@ macro_rules! impl_circle_bitwise_op {
         }
 
         // &Circle op &mut Circle
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<&mut Circle<F, E>> for &Circle<F, E>
+        impl<F: Integer, E: Integer> $trait<&mut Circle<F, E>> for &Circle<F, E>
         where
             Circle<F, E>: CircleConstants,
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Circle<F, E>;
             fn $method(self, rhs: &mut Circle<F, E>) -> Self::Output {
@@ -1791,61 +361,10 @@ macro_rules! impl_circle_bitwise_op {
         }
 
         // &mut Circle op &Circle
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<&Circle<F, E>> for &mut Circle<F, E>
+        impl<F: Integer, E: Integer> $trait<&Circle<F, E>> for &mut Circle<F, E>
         where
             Circle<F, E>: CircleConstants,
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Circle<F, E>;
             fn $method(self, rhs: &Circle<F, E>) -> Self::Output {
@@ -1854,61 +373,10 @@ macro_rules! impl_circle_bitwise_op {
         }
 
         // &mut Circle op &mut Circle
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait for &mut Circle<F, E>
+        impl<F: Integer, E: Integer> $trait for &mut Circle<F, E>
         where
             Circle<F, E>: CircleConstants,
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Circle<F, E>;
             fn $method(self, rhs: Self) -> Self::Output {
@@ -1917,61 +385,10 @@ macro_rules! impl_circle_bitwise_op {
         }
 
         // Circle op &Circle
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<&Circle<F, E>> for Circle<F, E>
+        impl<F: Integer, E: Integer> $trait<&Circle<F, E>> for Circle<F, E>
         where
             Circle<F, E>: CircleConstants,
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Circle<F, E>;
             fn $method(self, rhs: &Circle<F, E>) -> Self::Output {
@@ -1980,61 +397,10 @@ macro_rules! impl_circle_bitwise_op {
         }
 
         // Circle op &mut Circle
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<&mut Circle<F, E>> for Circle<F, E>
+        impl<F: Integer, E: Integer> $trait<&mut Circle<F, E>> for Circle<F, E>
         where
             Circle<F, E>: CircleConstants,
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Circle<F, E>;
             fn $method(self, rhs: &mut Circle<F, E>) -> Self::Output {
@@ -2043,61 +409,10 @@ macro_rules! impl_circle_bitwise_op {
         }
 
         // Circle op Circle
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait for Circle<F, E>
+        impl<F: Integer, E: Integer> $trait for Circle<F, E>
         where
             Circle<F, E>: CircleConstants,
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Circle<F, E>;
             fn $method(self, rhs: Self) -> Self::Output {
@@ -2105,61 +420,10 @@ macro_rules! impl_circle_bitwise_op {
             }
         }
         // &Circle op Circle
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<Circle<F, E>> for &Circle<F, E>
+        impl<F: Integer, E: Integer> $trait<Circle<F, E>> for &Circle<F, E>
         where
             Circle<F, E>: CircleConstants,
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Circle<F, E>;
             fn $method(self, rhs: Circle<F, E>) -> Self::Output {
@@ -2176,61 +440,10 @@ impl_circle_bitwise_op!(BitXor, bitxor, aligned_xor);
 macro_rules! impl_circle_bitwise_assign_op {
     ($trait:ident, $method:ident, $circle_method:ident) => {
         // Circle op= &Circle
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<&Circle<F, E>> for Circle<F, E>
+        impl<F: Integer, E: Integer> $trait<&Circle<F, E>> for Circle<F, E>
         where
             Circle<F, E>: CircleConstants,
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             fn $method(&mut self, rhs: &Circle<F, E>) {
                 *self = self.$circle_method(rhs);
@@ -2238,61 +451,10 @@ macro_rules! impl_circle_bitwise_assign_op {
         }
 
         // Circle op= &mut Circle
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<&mut Circle<F, E>> for Circle<F, E>
+        impl<F: Integer, E: Integer> $trait<&mut Circle<F, E>> for Circle<F, E>
         where
             Circle<F, E>: CircleConstants,
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             fn $method(&mut self, rhs: &mut Circle<F, E>) {
                 *self = self.$circle_method(rhs);
@@ -2300,61 +462,10 @@ macro_rules! impl_circle_bitwise_assign_op {
         }
 
         // Circle op= Circle
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<Circle<F, E>> for Circle<F, E>
+        impl<F: Integer, E: Integer> $trait<Circle<F, E>> for Circle<F, E>
         where
             Circle<F, E>: CircleConstants,
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             fn $method(&mut self, rhs: Circle<F, E>) {
                 *self = self.$circle_method(&rhs);
@@ -2367,61 +478,10 @@ impl_circle_bitwise_assign_op!(BitAndAssign, bitand_assign, aligned_and);
 impl_circle_bitwise_assign_op!(BitOrAssign, bitor_assign, aligned_or);
 impl_circle_bitwise_assign_op!(BitXorAssign, bitxor_assign, aligned_xor);
 
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > PartialEq for Circle<F, E>
+impl<F: Integer, E: Integer> PartialEq for Circle<F, E>
 where
     Circle<F, E>: CircleConstants,
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     fn eq(&self, other: &Self) -> bool {
         self.equals(other)

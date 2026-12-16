@@ -1,70 +1,14 @@
 use crate::constants::{CircleConstants, ScalarConstants};
-use crate::core::integer::FullInt;
 use crate::{Circle, Integer, Scalar};
-use core::ops::*;
-use i256::I256;
 use num_complex::Complex;
-use num_traits::{AsPrimitive, WrappingAdd, WrappingMul, WrappingNeg, WrappingSub};
 
 /// # Circle to `Complex<f64>` Conversion
 ///
 /// Implements conversion from Circle to the standard library's `Complex<f64>` type, mapping Spirix's states to appropriate IEEE-754 floating-point equivalents.
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + AsPrimitive<f64>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Into<Complex<f64>> for &Circle<F, E>
+impl<F: Integer, E: Integer> Into<Complex<f64>> for &Circle<F, E>
 where
     Circle<F, E>: CircleConstants,
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     /// Converts a Circle to `Complex<f64>`
     ///
@@ -124,62 +68,10 @@ where
 /// # Circle to `Complex<f32>` Conversion
 ///
 /// Implements conversion from Circle to the standard library's `Complex<f32>` type, mapping Spirix's states to appropriate IEEE-754 floating-point equivalents.
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + AsPrimitive<f32>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Into<Complex<f32>> for &Circle<F, E>
+impl<F: Integer, E: Integer> Into<Complex<f32>> for &Circle<F, E>
 where
     Circle<F, E>: CircleConstants,
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     /// Converts a Circle to `Complex<f32>`
     ///
@@ -237,62 +129,10 @@ where
 }
 
 // Implement owned versions that use the reference implementations
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + AsPrimitive<f64>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Into<Complex<f64>> for Circle<F, E>
+impl<F: Integer, E: Integer> Into<Complex<f64>> for Circle<F, E>
 where
     Circle<F, E>: CircleConstants,
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     /// Converts a Circle to `Complex<f64>`
     ///
@@ -313,62 +153,10 @@ where
     }
 }
 
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + AsPrimitive<f32>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Into<Complex<f32>> for Circle<F, E>
+impl<F: Integer, E: Integer> Into<Complex<f32>> for Circle<F, E>
 where
     Circle<F, E>: CircleConstants,
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     /// Converts a Circle to `Complex<f32>`
     ///

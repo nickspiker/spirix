@@ -1,64 +1,11 @@
 use crate::core::integer::*;
 use crate::core::undefined::*;
 use crate::{Integer, Scalar, ScalarConstants};
-use core::ops::*;
-use i256::I256;
-use num_traits::{AsPrimitive, WrappingAdd, WrappingMul, WrappingNeg, WrappingSub};
+use crate::core::integer::Cast;
 #[allow(private_bounds)]
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Scalar<F, E>
+impl<F: Integer, E: Integer> Scalar<F, E>
 where
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     /// Subtracts another Scalar from this Scalar
     ///
@@ -169,24 +116,20 @@ where
         } else {
             (scalar, self)
         };
-        let exp_diff = big.exponent.wrapping_sub(&small.exponent);
-        // x86 implementation note: Spirix's signless design wants to drop small only when shift ≥ FRAC. But Wide = 2*FRAC bits, and the inflated form reaches 2^FRAC magnitude at the ±1.0 boundary, so big_f<<shift ± small_f needs 2*FRAC+2 bits — one more than Rust/x86 provides at any power-of-2 width. Tightening the threshold to FRAC-1 keeps the sub in signed 2*FRAC-bit arithmetic with no sign branching. Cost: ≤1 ULP when shift == FRAC-1. In Verilog this tightening is unnecessary.
-        let small_lost = if big_is_self { *self } else { -scalar };
-        if exp_diff.is_negative() {
-            return small_lost;
-        }
-        let shift: isize = exp_diff.saturate();
-        if shift >= Self::fraction_bits().wrapping_sub(1) {
-            return small_lost;
-        }
-
-        let big_f = big.fraction.inflate(true).w_shl(shift);
+        // The exponent gap is the unsigned distance between cycle positions. `big` is the larger position, so the wrapped difference read unsigned is that distance exactly, whatever E's width is against F's. (Read signed it turns negative once the gap passes E::MAX, which a fraction wider than 2^(E bits − 1) still spans.) A gap past isize saturates: everything that far down floors the same way.
+        let gap: isize = big.exponent.wrapping_sub(&small.exponent).into_unsigned().saturate();
+        // Alignment in the double-width workspace. The inflated big operand reaches 2^FRAC in magnitude and the workspace is 2·FRAC bits signed, so big can be raised FRAC − 2 places with room left for the sum; it is raised by the gap up to that, and past that the small operand comes down the rest of the way. Coming down is an arithmetic shift, a floor, and a floor added to an integer is the floor of the sum: the result is the floored exact sum at every gap. A small positive operand far below the last place leaves big as it is; a small negative one takes big to the value just below it, as the exact difference is below big. (ONE + POS_NORMAL_EPSILON is ONE; ONE − POS_NORMAL_EPSILON is the value below ONE.)
+        let headroom = Self::fraction_bits().wrapping_sub(2);
+        let raise = if gap < headroom { gap } else { headroom };
+        let big_f = big.fraction.inflate(true).w_shl(raise);
         let small_f = small.fraction.inflate(true);
+        let lower = gap.wrapping_sub(raise);
         // Pure two's complement subtract. With shift<=FRAC-2 both operands fit with room to spare, so signed wrap cannot occur regardless of sign.
+        // The operand that comes down is floored by the shift, and the floor has to be of the term as it enters the sum. Subtracted from big it enters negated, so it is negated first: big − small = big + floor(−small) once floored. (Flooring small and then subtracting would round the difference up: ONE minus anything far below its last place would stay ONE.)
         let result = if big_is_self {
-            big_f.w_sub(small_f)
+            big_f.w_add(small_f.w_neg().w_shr(lower))
         } else {
-            small_f.w_sub(big_f)
+            small_f.w_shr(lower).w_sub(big_f)
         };
         if result.w_is_zero() {
             return Self {
@@ -197,11 +140,10 @@ where
         let leading = result.leading_same();
         let fb = Self::fraction_bits();
         let delta: isize = fb.wrapping_sub(leading);
-        // AMBIG=0 native: view small.exponent as an unsigned cycle position via `cycle_widen` (2x widening into <E as Inflate>::Wide), add the normalization delta (sign-extended since it can be negative), and bounds-check against the cycle's normal range [min_pos, max_pos].
-        let small_pos = small.exponent.cycle_widen();
-        let delta_e: E = delta.as_();
-        let w_delta = delta_e.sign_extend();
-        let offset_pos = small_pos.w_add(w_delta);
+        // The workspace's unit is `raise` binades below big, so that is the position the normalization delta counts from (it is small's own position while the gap fits the headroom). Both terms go into the exponent's double width directly: with a fraction wider than the exponent's range, neither `raise` nor the delta need fit E itself.
+        let base_pos = big.exponent.cycle_widen().w_sub(raise.as_());
+        let w_delta: <E as Inflate>::Wide = delta.as_();
+        let offset_pos = base_pos.w_add(w_delta);
         let max_pos = Self::max_exponent().cycle_widen();
         let min_pos = Self::min_exponent().cycle_widen();
         if offset_pos > max_pos {

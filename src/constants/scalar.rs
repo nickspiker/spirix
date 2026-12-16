@@ -97,6 +97,62 @@ pub trait ScalarConstants {
     /// Catalan's constant (G ≈ 0.915965...)
     const CATALAN: Self;
 }
+/// The trait impl for one type: each associated constant forwards to the inherent constant of the same name, so the values are written once per type and reachable both ways.
+macro_rules! forward_scalar_constants {
+    ($f:ty, $e:ty) => {
+        impl ScalarConstants for Scalar<$f, $e> {
+            const MAX: Self = Self::MAX;
+            const MIN: Self = Self::MIN;
+            const MIN_POS: Self = Self::MIN_POS;
+            const MAX_NEG: Self = Self::MAX_NEG;
+            const POS_NORMAL_EPSILON: Self = Self::POS_NORMAL_EPSILON;
+            const NEG_NORMAL_EPSILON: Self = Self::NEG_NORMAL_EPSILON;
+            const MAX_CONTIGUOUS: Self = Self::MAX_CONTIGUOUS;
+            const MIN_CONTIGUOUS: Self = Self::MIN_CONTIGUOUS;
+            const ZERO: Self = Self::ZERO;
+            const INFINITY: Self = Self::INFINITY;
+            const ONE: Self = Self::ONE;
+            const NEG_ONE: Self = Self::NEG_ONE;
+            const EFFECTIVELY_POS_ONE: Self = Self::EFFECTIVELY_POS_ONE;
+            const EFFECTIVELY_NEG_ONE: Self = Self::EFFECTIVELY_NEG_ONE;
+            const TWO: Self = Self::TWO;
+            const HALF: Self = Self::HALF;
+            const EXPLODED_POS: Self = Self::EXPLODED_POS;
+            const EXPLODED_NEG: Self = Self::EXPLODED_NEG;
+            const VANISHED_POS: Self = Self::VANISHED_POS;
+            const VANISHED_NEG: Self = Self::VANISHED_NEG;
+            const PI: Self = Self::PI;
+            const NEG_PI: Self = Self::NEG_PI;
+            const TAU: Self = Self::TAU;
+            const NEG_TAU: Self = Self::NEG_TAU;
+            const TWO_PI: Self = Self::TWO_PI;
+            const HALF_PI: Self = Self::HALF_PI;
+            const NEG_HALF_PI: Self = Self::NEG_HALF_PI;
+            const THIRD_PI: Self = Self::THIRD_PI;
+            const FOURTH_PI: Self = Self::FOURTH_PI;
+            const NEG_FOURTH_PI: Self = Self::NEG_FOURTH_PI;
+            const SIXTH_PI: Self = Self::SIXTH_PI;
+            const EIGHTH_PI: Self = Self::EIGHTH_PI;
+            const SQRT_PI:Self=Self::SQRT_PI;
+            const ONE_OVER_PI: Self = Self::ONE_OVER_PI;
+            const TWO_OVER_PI: Self = Self::TWO_OVER_PI;
+            const ONE_OVER_SQRT_PI: Self = Self::ONE_OVER_SQRT_PI;
+            const TWO_OVER_SQRT_PI: Self = Self::TWO_OVER_SQRT_PI;
+            const ONE_OVER_SQRT_TAU: Self = Self::ONE_OVER_SQRT_TAU;
+            const E: Self = Self::E;
+            const LN_TWO: Self = Self::LN_TWO;
+            const LB_E: Self = Self::LB_E;
+            const SQRT_TWO: Self = Self::SQRT_TWO;
+            const ONE_OVER_SQRT_TWO: Self = Self::ONE_OVER_SQRT_TWO;
+            const SQRT_THREE: Self = Self::SQRT_THREE;
+            const ONE_OVER_SQRT_THREE: Self = Self::ONE_OVER_SQRT_THREE;
+            const EULER_GAMMA: Self = Self::EULER_GAMMA;
+            const PHI: Self = Self::PHI;
+            const CATALAN: Self = Self::CATALAN;
+        }
+    };
+}
+
 macro_rules! impl_scalar_constants {
     ($($f:ty, $e:ty);*) => {
         $(
@@ -113,8 +169,8 @@ macro_rules! impl_scalar_constants {
     pub const MIN_POS: Self = Self { fraction: <$f>::MIN,  exponent: 1 };
     pub const MAX_NEG: Self = Self { fraction: <$f>::MAX,  exponent: 1 };
     // Epsilon / contiguous: logical exps at ±FRAC_BITS and ±(FRAC_BITS-1) — the binade boundaries of an FRAC_BITS-wide fraction.
-    pub const POS_NORMAL_EPSILON: Self = Self { fraction: <$f>::MIN, exponent: (-((core::mem::size_of::<$f>() * 8) as isize) as $e) ^ <$e>::MIN };
-    pub const NEG_NORMAL_EPSILON: Self = Self { fraction: 0,         exponent: (-1 - (core::mem::size_of::<$f>() * 8) as isize) as $e ^ <$e>::MIN };
+    pub const POS_NORMAL_EPSILON: Self = at_binade!($e, -((core::mem::size_of::<$f>() * 8) as i128), |exponent| Self { fraction: <$f>::MIN, exponent }, Self::VANISHED_POS);
+    pub const NEG_NORMAL_EPSILON: Self = at_binade!($e, -1 - (core::mem::size_of::<$f>() * 8) as i128, |exponent| Self { fraction: 0, exponent }, Self::VANISHED_NEG);
     pub const MAX_CONTIGUOUS:     Self = Self { fraction: -1,        exponent: ((core::mem::size_of::<$f>() * 8 - 1) as $e) ^ <$e>::MIN };
     pub const MIN_CONTIGUOUS:     Self = Self { fraction: 1,         exponent: ((core::mem::size_of::<$f>() * 8 - 1) as $e) ^ <$e>::MIN };
     pub const ZERO:                Self = Self { fraction: 0,          exponent: 0 };
@@ -178,56 +234,7 @@ macro_rules! impl_scalar_constants {
     pub const CATALAN: Self = Self { fraction: (0xEA7CB89F409AE845215822E37D32D0C6u128 as i128 >> (128isize.wrapping_sub(((core::mem::size_of::<$f>() * 8) as isize)))) as $f, exponent: -1 ^ <$e>::MIN };
 }
 
-        impl ScalarConstants for Scalar<$f, $e> {
-            const MAX: Self = Self::MAX;
-            const MIN: Self = Self::MIN;
-            const MIN_POS: Self = Self::MIN_POS;
-            const MAX_NEG: Self = Self::MAX_NEG;
-            const POS_NORMAL_EPSILON: Self = Self::POS_NORMAL_EPSILON;
-            const NEG_NORMAL_EPSILON: Self = Self::NEG_NORMAL_EPSILON;
-            const MAX_CONTIGUOUS: Self = Self::MAX_CONTIGUOUS;
-            const MIN_CONTIGUOUS: Self = Self::MIN_CONTIGUOUS;
-            const ZERO: Self = Self::ZERO;
-            const INFINITY: Self = Self::INFINITY;
-            const ONE: Self = Self::ONE;
-            const NEG_ONE: Self = Self::NEG_ONE;
-            const EFFECTIVELY_POS_ONE: Self = Self::EFFECTIVELY_POS_ONE;
-            const EFFECTIVELY_NEG_ONE: Self = Self::EFFECTIVELY_NEG_ONE;
-            const TWO: Self = Self::TWO;
-            const HALF: Self = Self::HALF;
-            const EXPLODED_POS: Self = Self::EXPLODED_POS;
-            const EXPLODED_NEG: Self = Self::EXPLODED_NEG;
-            const VANISHED_POS: Self = Self::VANISHED_POS;
-            const VANISHED_NEG: Self = Self::VANISHED_NEG;
-            const PI: Self = Self::PI;
-            const NEG_PI: Self = Self::NEG_PI;
-            const TAU: Self = Self::TAU;
-            const NEG_TAU: Self = Self::NEG_TAU;
-            const TWO_PI: Self = Self::TWO_PI;
-            const HALF_PI: Self = Self::HALF_PI;
-            const NEG_HALF_PI: Self = Self::NEG_HALF_PI;
-            const THIRD_PI: Self = Self::THIRD_PI;
-            const FOURTH_PI: Self = Self::FOURTH_PI;
-            const NEG_FOURTH_PI: Self = Self::NEG_FOURTH_PI;
-            const SIXTH_PI: Self = Self::SIXTH_PI;
-            const EIGHTH_PI: Self = Self::EIGHTH_PI;
-            const SQRT_PI:Self=Self::SQRT_PI;
-            const ONE_OVER_PI: Self = Self::ONE_OVER_PI;
-            const TWO_OVER_PI: Self = Self::TWO_OVER_PI;
-            const ONE_OVER_SQRT_PI: Self = Self::ONE_OVER_SQRT_PI;
-            const TWO_OVER_SQRT_PI: Self = Self::TWO_OVER_SQRT_PI;
-            const ONE_OVER_SQRT_TAU: Self = Self::ONE_OVER_SQRT_TAU;
-            const E: Self = Self::E;
-            const LN_TWO: Self = Self::LN_TWO;
-            const LB_E: Self = Self::LB_E;
-            const SQRT_TWO: Self = Self::SQRT_TWO;
-            const ONE_OVER_SQRT_TWO: Self = Self::ONE_OVER_SQRT_TWO;
-            const SQRT_THREE: Self = Self::SQRT_THREE;
-            const ONE_OVER_SQRT_THREE: Self = Self::ONE_OVER_SQRT_THREE;
-            const EULER_GAMMA: Self = Self::EULER_GAMMA;
-            const PHI: Self = Self::PHI;
-            const CATALAN: Self = Self::CATALAN;
-        }
+        forward_scalar_constants!($f, $e);
     )*
 }
 }

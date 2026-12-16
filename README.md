@@ -111,6 +111,30 @@ Columns: precision as Scalar / Circle decimal digits per component (floored). Ro
 | 10^±(10^18.4) | F3E6<br>⟨i8, i64⟩ | F4E6<br>⟨i16, i64⟩ | F5E6<br>⟨i32, i64⟩ | F6E6<br>⟨i64, i64⟩ | F7E6<br>⟨i128, i64⟩ |
 | 10^±(10^37.7) | F3E7<br>⟨i8, i128⟩ | F4E7<br>⟨i16, i128⟩ | F5E7<br>⟨i32, i128⟩ | F6E7<br>⟨i64, i128⟩ | F7E7<br>⟨i128, i128⟩ |
 
+#### Past the primitive rungs
+
+The fraction keeps climbing past `i128`. Each further rung doubles it again, held as a fixed array of 64-bit limbs in two's complement, exactly as the primitive rungs are, only longer. The exponent stays a primitive, `E4` to `E7`: it is only ever compared, added and subtracted, and `E7` already reaches 2^(2^127). These rungs do not pair with `E3`, because an exponent has to be able to count its own fraction's bits and 256 does not fit an `i8`. (`F7E3` is the one pairing at that edge: all its arithmetic is exact, its epsilon is below its range, and `exp`, `sin`, `cos` and `atan` lose their last digits to intermediate terms that vanish.)
+
+| Rung | Fraction | Scalar digits | Types |
+|------|----------|---------------|-------|
+| F8 | 256 bits | 77 | `ScalarF8E4`…`ScalarF8E7`, `CircleF8E4`…`CircleF8E7` |
+| F9 | 512 bits | 154 | `ScalarF9E4`…`CircleF9E7` |
+| FA | 1024 bits | 308 | `ScalarFAE4`…`CircleFAE7` |
+| FB | 2048 bits | 616 | `ScalarFBE4`…`CircleFBE7` |
+| FC | 4096 bits | 1233 | `ScalarFCE4`…`CircleFCE7` |
+
+The name is the width: `FA` is 2^0xA bits. These are ordinary Spirix types: `Copy`, no allocation, `no_std`, the same operators, classes, escapes and constants (computed to the full width), and every result floors at the type's width. Operators take two values of one type; crossing widths goes thru `From`, which is exact when widening and floors when narrowing. Rust primitives still mix directly.
+
+```rust
+use spirix::*;
+
+let third = ScalarF9E6::ONE / ScalarF9E6::from(3);   // 154 digits of 0.333…
+let wider = ScalarFAE6::from(&third);                // exact
+let circumference = ScalarF8E6::TAU * 2;             // primitives mix as before
+```
+
+A value occupies its full width whatever it holds (a `ScalarFCE6` is 520 bytes), and the per-bit functions (`exp`, `ln`, `sin`, …) cost a multiply per fraction bit, so pick the rung the problem needs.
+
 Scalar values are calculated as:
 ```
 value = fraction × 2^exponent
@@ -816,7 +840,7 @@ These undefined states propagate thru operations, preserving the first cause of 
 
 ```toml
 [dependencies]
-spirix = "0.1.4"
+spirix = "0.2.0"
 ```
 
 The crate is `no_std`. Three features:

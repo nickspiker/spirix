@@ -1,65 +1,12 @@
+use crate::core::integer::Cast;
 use crate::core::integer::*;
 use crate::core::undefined::*;
 use crate::{Circle, CircleConstants, Integer, Scalar, ScalarConstants};
-use core::ops::*;
-use i256::I256;
-use num_traits::{AsPrimitive, WrappingAdd, WrappingMul, WrappingNeg, WrappingSub};
 #[allow(private_bounds)]
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Scalar<F, E>
+impl<F: Integer, E: Integer> Scalar<F, E>
 where
     Circle<F, E>: CircleConstants,
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     /// Adds this Scalar to a Circle
     ///
@@ -118,38 +65,31 @@ where
                 (circle.exponent, self.exponent)
             };
             let exp_diff = big_exp.wrapping_sub(&small_exp);
-            let frac_bits_e: E = Self::fraction_bits().as_();
-            if exp_diff.into_unsigned() >= frac_bits_e.into_unsigned() {
-                return if self_is_big {
-                    Circle {
-                        real: (self.fraction >> 1isize) ^ F::min_value(),
-                        imaginary: F::zero(),
-                        exponent: self.exponent,
-                    }
-                } else {
-                    *circle
-                };
-            }
-
-            let shift: isize = exp_diff.saturate();
-            let scalar_n1 = (self.fraction >> 1isize) ^ F::min_value();
+            // The gap as a count, not as an E: a fraction's width need not fit the exponent type (256 bits against an i8), and the wrapped difference read signed turns negative past E::MAX.
+            let shift: isize = exp_diff.into_unsigned().saturate();
+            // The sum is formed in half the Circle's unit. A Scalar keeps one more bit than a Circle component does (its sign is implicit, a component's is stored), so the Scalar enters with every bit it has and the Circle's components are doubled to meet it; nothing is rounded before the sum exists.
+            //
+            // Alignment in the double-width workspace: in half-units either operand reaches 2^FRAC, which leaves FRAC - 2 bits of headroom, so the big operand is raised by the gap up to that, and past that the small one comes down the rest of the way. Coming down is an arithmetic shift, a floor, and a floor added to an integer is the floor of the sum: each component is the floored exact sum at every gap.
+            let headroom = Self::fraction_bits().wrapping_sub(2);
+            let raise = if shift < headroom { shift } else { headroom };
+            let lower = shift.wrapping_sub(raise);
             let (big_r, big_i, small_r, small_i) = if self_is_big {
                 (
-                    scalar_n1.sign_extend().w_shl(shift),
+                    self.fraction.inflate(true).w_shl(raise),
                     F::zero().sign_extend(),
-                    circle.real.sign_extend(),
-                    circle.imaginary.sign_extend(),
+                    circle.real.sign_extend().w_shl(1),
+                    circle.imaginary.sign_extend().w_shl(1),
                 )
             } else {
                 (
-                    circle.real.sign_extend().w_shl(shift),
-                    circle.imaginary.sign_extend().w_shl(shift),
-                    scalar_n1.sign_extend(),
+                    circle.real.sign_extend().w_shl(1).w_shl(raise),
+                    circle.imaginary.sign_extend().w_shl(1).w_shl(raise),
+                    self.fraction.inflate(true),
                     F::zero().sign_extend(),
                 )
             };
-            let result_r = big_r.w_add(small_r);
-            let result_i = big_i.w_add(small_i);
+            let result_r = big_r.w_add(small_r.w_shr(lower));
+            let result_i = big_i.w_add(small_i.w_shr(lower));
 
             if result_r.w_is_zero() && result_i.w_is_zero() {
                 return Circle::<F, E>::ZERO;
@@ -174,9 +114,10 @@ where
                 result_i.w_shr(shl_amount.wrapping_neg())
             };
             return Circle::circle_sum_settle(
+                // The workspace's unit is half a Circle unit, one position below the raised big operand's.
                 canonical_r.deflate(),
                 canonical_i.deflate(),
-                small_exp,
+                big_exp.cycle_widen().w_sub(raise.wrapping_add(1).as_()),
                 delta,
             );
         }

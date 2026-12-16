@@ -12,7 +12,7 @@
 //! - `Scalar<F, E>`: Real numbers with fraction `F` and exponent `E`
 //! - `Circle<F, E>`: Complex numbers with fractions `F` and shared exponent `E`
 //!
-//! Both types use Rust's native signed integer types (i8, i16, i32, i64, i128) for their components, allowing you to select precision and range based on your application's needs.
+//! Both types use Rust's native signed integer types (i8, i16, i32, i64, i128) for their components, and past i128 a fraction is a fixed array of 64-bit limbs ([`Int`], rungs `F8` to `FC`: 256 to 4096 bits) with the same two's complement layout, allowing you to select precision and range based on your application's needs.
 //!
 //! ### Type Aliases for Valid Configurations
 //!
@@ -332,6 +332,7 @@ pub use crate::core::{
     // Type aliases
     circle_aliases::*,
     // Core traits
+    int::{Int, UInt, F8, F9, FA, FB, FC},
     integer::Integer,
     scalar::Scalar,
     scalar_aliases::*,

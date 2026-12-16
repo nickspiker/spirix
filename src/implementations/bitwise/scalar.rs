@@ -1,65 +1,12 @@
-use crate::core::integer::{Deflate, FullInt, IntConvert, WideOps};
+use crate::core::integer::{Deflate, FullInt, Inflate, WideOps};
 use crate::core::undefined::*;
 use crate::implementations::bitwise::BitwiseOp;
 use crate::{Integer, Scalar, ScalarConstants};
-use core::ops::*;
-use i256::I256;
-use num_traits::{AsPrimitive, WrappingAdd, WrappingMul, WrappingNeg, WrappingSub};
+use crate::core::integer::Cast;
 #[allow(private_bounds)]
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Scalar<F, E>
+impl<F: Integer, E: Integer> Scalar<F, E>
 where
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     /// Bitwise AND of two Scalars, aligned at the binary point.
     ///
@@ -216,11 +163,8 @@ where
         } else {
             (other, self)
         };
-        let exp_diff = big.exponent.wrapping_sub(&small.exponent);
-        if exp_diff.is_negative() {
-            return Self::bitwise_no_overlap(big, small, op);
-        }
-        let shift: isize = exp_diff.saturate();
+        // The gap as a count: the wrapped difference read unsigned is the distance between the two cycle positions, exact at any width of E against F. (Read signed it turns negative past E::MAX, which a fraction wider than E's range still spans.)
+        let shift: isize = big.exponent.wrapping_sub(&small.exponent).into_unsigned().saturate();
         if shift >= Self::fraction_bits() {
             return Self::bitwise_no_overlap(big, small, op);
         }
@@ -240,12 +184,11 @@ where
         }
         let leading = result.leading_same();
         let delta: isize = Self::fraction_bits().wrapping_sub(leading);
-        let delta_e: E = delta.as_();
-        let offset = small.exponent.wrapping_add(&delta_e);
-        // Underflow happens two ways: offset lands exactly on the AMBIGUOUS_EXPONENT slot (reserved), or it wraps past MIN thru the negative/positive sign. Compare in unsigned cycle-position space; a signed `>` on E here misfires near MIN_EXP because `offset.wrapping_sub(1)` flips into a large positive signed value and looks "greater" than `small.exp` even tho it's still below it on the cycle.
-        let one_e: E = 1u8.as_();
-        let underflowed = delta.is_negative()
-            && offset.wrapping_sub(&one_e).into_unsigned() >= small.exponent.into_unsigned();
+        // The result's cycle position, in the exponent's double width: the delta is counted in fraction bits and need not fit E itself. Below the lowest normal position (onto the ambiguous slot or past it) the result has vanished.
+        let w_delta: <E as Inflate>::Wide = delta.as_();
+        let offset_pos = small.exponent.cycle_widen().w_add(w_delta);
+        let underflowed = offset_pos < Self::min_exponent().cycle_widen();
+        let offset: E = offset_pos.deflate();
         if underflowed {
             // Result magnitude smaller than MIN_EXP permits. Produce vanished (N-2) with the result's sign, not exploded (N-1).
             return Self {

@@ -1,65 +1,12 @@
 use crate::core::integer::*;
 use crate::core::undefined::*;
 use crate::{Integer, Scalar, ScalarConstants};
-use core::ops::*;
-use i256::I256;
-use num_traits::{AsPrimitive, WrappingAdd, WrappingMul, WrappingNeg, WrappingSub};
+use crate::core::integer::Cast;
 
 #[allow(private_bounds)]
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Scalar<F, E>
+impl<F: Integer, E: Integer> Scalar<F, E>
 where
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     /// Calculates the mathematical modulus of this Scalar
     ///
@@ -201,12 +148,8 @@ where
                 return *self;
             }
             // Diff signs: result = a + b. Inlined add (skips abnormal checks — we already know both are normal — and the result can't underflow to zero: |a+b| = |b|-|a| > 0 since |a|<|b|).
-            let exp_diff_ba = modulus.exponent.wrapping_sub(&self.exponent);
-            // Overflow in E (true diff > E::MAX): a utterly negligible vs b → result ≈ b.
-            if exp_diff_ba.is_negative() {
-                return *modulus;
-            }
-            let shift_ba: isize = exp_diff_ba.saturate();
+            // The gap as a count: the wrapped difference read unsigned is the distance between the two cycle positions, exact at any width of E against F.
+            let shift_ba: isize = modulus.exponent.wrapping_sub(&self.exponent).into_unsigned().saturate();
             if shift_ba >= Self::fraction_bits() {
                 // a is negligible at b's precision: result = b.
                 return *modulus;
@@ -216,13 +159,11 @@ where
             let sum = big_f.w_add(self.fraction.inflate(true));
             let leading = sum.leading_same();
             let delta_i: isize = Self::fraction_bits().wrapping_sub(leading);
-            let delta_e: E = delta_i.as_();
-            let offset = self.exponent.wrapping_add(&delta_e);
-            // AMBIG=0 cycle-position underflow check (mirrors scalar bitwise_normal): result wraps past the AMBIG sentinel when delta is negative and `offset - 1` lands ≥ self.exp in cycle-position space. The earlier `mod.exp.is_negative()` test predated AMBIG=0 and now means "|mod| ≥ 1" which is unrelated to underflow.
-            let one_e: E = 1u8.as_();
-            let underflowed = (delta_i.is_negative()
-                && offset.wrapping_sub(&one_e).into_unsigned() >= self.exponent.into_unsigned())
-                || offset == Self::ambiguous_exponent();
+            // The result's cycle position, in the exponent's double width: the delta is counted in fraction bits and need not fit E itself. Below the lowest normal position (onto the ambiguous slot or past it) the result has vanished.
+            let w_delta: <E as Inflate>::Wide = delta_i.as_();
+            let offset_pos = self.exponent.cycle_widen().w_add(w_delta);
+            let underflowed = offset_pos < Self::min_exponent().cycle_widen();
+            let offset: E = offset_pos.deflate();
             // Folded net shift (shl(L).shr(fb) as one signed shift) to sidestep Rust's shift-overflow semantics when L == wide_bits.
             let fb = Self::fraction_bits();
             let shl_amount = if underflowed {
@@ -332,14 +273,11 @@ where
         // Normalize result at b's exponent. Same pattern as scalar_add_scalar.
         let leading = result_wide.leading_same();
         let delta_i: isize = fb.wrapping_sub(leading);
-        let delta_e: E = delta_i.as_();
-        let offset = modulus.exponent.wrapping_add(&delta_e);
-
-        // AMBIG=0 cycle-position underflow check (mirrors scalar bitwise_normal): result wraps past the AMBIG sentinel when delta is negative and `offset - 1` lands ≥ modulus.exp in cycle-position space. The earlier `mod.exp.is_negative()` test predated AMBIG=0.
-        let one_e: E = 1u8.as_();
-        let underflowed = (delta_i.is_negative()
-            && offset.wrapping_sub(&one_e).into_unsigned() >= modulus.exponent.into_unsigned())
-            || offset == Self::ambiguous_exponent();
+        // The result's cycle position, in the exponent's double width: the delta is counted in fraction bits and need not fit E itself. Below the lowest normal position (onto the ambiguous slot or past it) the result has vanished.
+        let w_delta: <E as Inflate>::Wide = delta_i.as_();
+        let offset_pos = modulus.exponent.cycle_widen().w_add(w_delta);
+        let underflowed = offset_pos < Self::min_exponent().cycle_widen();
+        let offset: E = offset_pos.deflate();
         // Folded net shift (shl(L).shr(fb) as one signed shift) to sidestep Rust's shift-overflow semantics when L == wide_bits.
         let shl_amount = if underflowed {
             leading.wrapping_sub(2).wrapping_sub(fb)

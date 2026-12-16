@@ -26,7 +26,7 @@
 use crate::core::integer::*;
 use crate::core::undefined::*;
 use crate::{Integer, Scalar, ScalarConstants};
-use num_traits::AsPrimitive;
+use crate::core::integer::Cast;
 
 impl<F: Integer, E: Integer> Scalar<F, E> {
     /// Escape for a finite float outside the exponent range, keeping its mantissa as phase. `significand` is the positive N0 form `1mmm` (leading 1 at bit FRAC-1): positive exploded is that >> 1 (`01mmm`), positive vanished >> 2 (`001mm`), and a negative is the two's complement of its positive escape with the canonical poles swapped, the same pattern scalar_negate and multiply's escape path produce for the same value.
@@ -53,99 +53,27 @@ impl<F: Integer, E: Integer> Scalar<F, E> {
     }
 }
 
-impl<F: Integer + FullInt, E: Integer + FullInt> From<f64> for Scalar<F, E>
+impl<F: Integer, E: Integer> From<f64> for Scalar<F, E>
 where
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
 {
     fn from(binary64: f64) -> Self {
         Self::from(&binary64)
     }
 }
 
-impl<F: Integer + FullInt, E: Integer + FullInt> From<&mut f64> for Scalar<F, E>
+impl<F: Integer, E: Integer> From<&mut f64> for Scalar<F, E>
 where
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
 {
     fn from(binary64: &mut f64) -> Self {
         Self::from(*binary64)
     }
 }
 
-impl<F: Integer + FullInt, E: Integer + FullInt> From<&f64> for Scalar<F, E>
+impl<F: Integer, E: Integer> From<&f64> for Scalar<F, E>
 where
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
 {
     fn from(binary64: &f64) -> Self {
         let bits = binary64.to_bits();
@@ -250,99 +178,27 @@ where
     }
 }
 
-impl<F: Integer + FullInt, E: Integer + FullInt> From<f32> for Scalar<F, E>
+impl<F: Integer, E: Integer> From<f32> for Scalar<F, E>
 where
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
 {
     fn from(binary32: f32) -> Self {
         Self::from(&binary32)
     }
 }
 
-impl<F: Integer + FullInt, E: Integer + FullInt> From<&mut f32> for Scalar<F, E>
+impl<F: Integer, E: Integer> From<&mut f32> for Scalar<F, E>
 where
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
 {
     fn from(binary32: &mut f32) -> Self {
         Self::from(*binary32)
     }
 }
 
-impl<F: Integer + FullInt, E: Integer + FullInt> From<&f32> for Scalar<F, E>
+impl<F: Integer, E: Integer> From<&f32> for Scalar<F, E>
 where
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
 {
     fn from(binary32: &f32) -> Self {
         let bits = binary32.to_bits();
@@ -447,33 +303,9 @@ where
 macro_rules! impl_from_int {
     ($($i:ty),*) => {
         $(
-            impl<F: Integer+FullInt, E: Integer+FullInt> From<$i> for Scalar<F, E>
+            impl<F: Integer, E: Integer> From<$i> for Scalar<F, E>
             where
                 Scalar<F, E>: ScalarConstants,
-                u8: AsPrimitive<F>,
-                u16: AsPrimitive<F>,
-                u32: AsPrimitive<F>,
-                u64: AsPrimitive<F>,
-                u128: AsPrimitive<F>,
-                usize: AsPrimitive<F>,
-                i8: AsPrimitive<F>,
-                i16: AsPrimitive<F>,
-                i32: AsPrimitive<F>,
-                i64: AsPrimitive<F>,
-                i128: AsPrimitive<F>,
-                isize: AsPrimitive<F>,
-                u8: AsPrimitive<E>,
-                u16: AsPrimitive<E>,
-                u32: AsPrimitive<E>,
-                u64: AsPrimitive<E>,
-                u128: AsPrimitive<E>,
-                usize: AsPrimitive<E>,
-                i8: AsPrimitive<E>,
-                i16: AsPrimitive<E>,
-                i32: AsPrimitive<E>,
-                i64: AsPrimitive<E>,
-                i128: AsPrimitive<E>,
-                isize: AsPrimitive<E>,
             {
                 /// # Convert Integers to Scalar
                 ///
@@ -567,33 +399,9 @@ macro_rules! impl_from_int {
                     }
                 }
             }
-            impl<F: Integer+FullInt, E: Integer+FullInt> From<&mut $i> for Scalar<F, E>
+            impl<F: Integer, E: Integer> From<&mut $i> for Scalar<F, E>
             where
                 Scalar<F, E>: ScalarConstants,
-                u8: AsPrimitive<F>,
-                u16: AsPrimitive<F>,
-                u32: AsPrimitive<F>,
-                u64: AsPrimitive<F>,
-                u128: AsPrimitive<F>,
-                usize: AsPrimitive<F>,
-                i8: AsPrimitive<F>,
-                i16: AsPrimitive<F>,
-                i32: AsPrimitive<F>,
-                i64: AsPrimitive<F>,
-                i128: AsPrimitive<F>,
-                isize: AsPrimitive<F>,
-                u8: AsPrimitive<E>,
-                u16: AsPrimitive<E>,
-                u32: AsPrimitive<E>,
-                u64: AsPrimitive<E>,
-                u128: AsPrimitive<E>,
-                usize: AsPrimitive<E>,
-                i8: AsPrimitive<E>,
-                i16: AsPrimitive<E>,
-                i32: AsPrimitive<E>,
-                i64: AsPrimitive<E>,
-                i128: AsPrimitive<E>,
-                isize: AsPrimitive<E>,
             {
                 /// # Convert Integers to Scalar
                 ///
@@ -623,33 +431,9 @@ macro_rules! impl_from_int {
                     Self::from(*value)
                 }
             }
-            impl<F: Integer+FullInt, E: Integer+FullInt> From<&$i> for Scalar<F, E>
+            impl<F: Integer, E: Integer> From<&$i> for Scalar<F, E>
             where
                 Scalar<F, E>: ScalarConstants,
-                u8: AsPrimitive<F>,
-                u16: AsPrimitive<F>,
-                u32: AsPrimitive<F>,
-                u64: AsPrimitive<F>,
-                u128: AsPrimitive<F>,
-                usize: AsPrimitive<F>,
-                i8: AsPrimitive<F>,
-                i16: AsPrimitive<F>,
-                i32: AsPrimitive<F>,
-                i64: AsPrimitive<F>,
-                i128: AsPrimitive<F>,
-                isize: AsPrimitive<F>,
-                u8: AsPrimitive<E>,
-                u16: AsPrimitive<E>,
-                u32: AsPrimitive<E>,
-                u64: AsPrimitive<E>,
-                u128: AsPrimitive<E>,
-                usize: AsPrimitive<E>,
-                i8: AsPrimitive<E>,
-                i16: AsPrimitive<E>,
-                i32: AsPrimitive<E>,
-                i64: AsPrimitive<E>,
-                i128: AsPrimitive<E>,
-                isize: AsPrimitive<E>,
             {
                 /// # Convert Integers to Scalar
                 ///
@@ -687,33 +471,9 @@ impl_from_int!(i8, i16, i32, i64, i128, isize);
 macro_rules! impl_from_uint {
     ($($u:ty),*) => {
         $(
-            impl<F: Integer+FullInt, E: Integer+FullInt> From<$u> for Scalar<F, E>
+            impl<F: Integer, E: Integer> From<$u> for Scalar<F, E>
             where
                 Scalar<F, E>: ScalarConstants,
-                u8: AsPrimitive<F>,
-                u16: AsPrimitive<F>,
-                u32: AsPrimitive<F>,
-                u64: AsPrimitive<F>,
-                u128: AsPrimitive<F>,
-                usize: AsPrimitive<F>,
-                i8: AsPrimitive<F>,
-                i16: AsPrimitive<F>,
-                i32: AsPrimitive<F>,
-                i64: AsPrimitive<F>,
-                i128: AsPrimitive<F>,
-                isize: AsPrimitive<F>,
-                u8: AsPrimitive<E>,
-                u16: AsPrimitive<E>,
-                u32: AsPrimitive<E>,
-                u64: AsPrimitive<E>,
-                u128: AsPrimitive<E>,
-                usize: AsPrimitive<E>,
-                i8: AsPrimitive<E>,
-                i16: AsPrimitive<E>,
-                i32: AsPrimitive<E>,
-                i64: AsPrimitive<E>,
-                i128: AsPrimitive<E>,
-                isize: AsPrimitive<E>,
             {
                 /// # Convert Integers to Scalar
                 ///
@@ -766,33 +526,9 @@ macro_rules! impl_from_uint {
                     Self { fraction, exponent: { let v: E = spirix_exp.as_(); v ^ E::min_value() } }
                 }
             }
-            impl<F: Integer+FullInt, E: Integer+FullInt> From<&mut $u> for Scalar<F, E>
+            impl<F: Integer, E: Integer> From<&mut $u> for Scalar<F, E>
             where
                 Scalar<F, E>: ScalarConstants,
-                u8: AsPrimitive<F>,
-                u16: AsPrimitive<F>,
-                u32: AsPrimitive<F>,
-                u64: AsPrimitive<F>,
-                u128: AsPrimitive<F>,
-                usize: AsPrimitive<F>,
-                i8: AsPrimitive<F>,
-                i16: AsPrimitive<F>,
-                i32: AsPrimitive<F>,
-                i64: AsPrimitive<F>,
-                i128: AsPrimitive<F>,
-                isize: AsPrimitive<F>,
-                u8: AsPrimitive<E>,
-                u16: AsPrimitive<E>,
-                u32: AsPrimitive<E>,
-                u64: AsPrimitive<E>,
-                u128: AsPrimitive<E>,
-                usize: AsPrimitive<E>,
-                i8: AsPrimitive<E>,
-                i16: AsPrimitive<E>,
-                i32: AsPrimitive<E>,
-                i64: AsPrimitive<E>,
-                i128: AsPrimitive<E>,
-                isize: AsPrimitive<E>,
             {
                 /// # Convert Integers to Scalar
                 ///
@@ -822,33 +558,9 @@ macro_rules! impl_from_uint {
                     Self::from(*value)
                 }
             }
-            impl<F: Integer+FullInt, E: Integer+FullInt> From<&$u> for Scalar<F, E>
+            impl<F: Integer, E: Integer> From<&$u> for Scalar<F, E>
             where
                 Scalar<F, E>: ScalarConstants,
-                u8: AsPrimitive<F>,
-                u16: AsPrimitive<F>,
-                u32: AsPrimitive<F>,
-                u64: AsPrimitive<F>,
-                u128: AsPrimitive<F>,
-                usize: AsPrimitive<F>,
-                i8: AsPrimitive<F>,
-                i16: AsPrimitive<F>,
-                i32: AsPrimitive<F>,
-                i64: AsPrimitive<F>,
-                i128: AsPrimitive<F>,
-                isize: AsPrimitive<F>,
-                u8: AsPrimitive<E>,
-                u16: AsPrimitive<E>,
-                u32: AsPrimitive<E>,
-                u64: AsPrimitive<E>,
-                u128: AsPrimitive<E>,
-                usize: AsPrimitive<E>,
-                i8: AsPrimitive<E>,
-                i16: AsPrimitive<E>,
-                i32: AsPrimitive<E>,
-                i64: AsPrimitive<E>,
-                i128: AsPrimitive<E>,
-                isize: AsPrimitive<E>,
             {
                 /// # Convert Integers to Scalar
                 ///

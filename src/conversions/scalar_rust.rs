@@ -1,65 +1,11 @@
 use crate::core::integer::*;
 use crate::ScalarConstants;
 use crate::{Integer, Scalar};
-use core::ops::*;
-use i256::I256;
-use num_traits::{AsPrimitive, WrappingAdd, WrappingMul, WrappingNeg, WrappingSub};
+use crate::core::integer::Cast;
 
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + AsPrimitive<f64>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Into<f64> for &Scalar<F, E>
+impl<F: Integer, E: Integer> Into<f64> for &Scalar<F, E>
 where
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     fn into(self) -> f64 {
         if self.is_normal() {
@@ -83,19 +29,12 @@ where
                     let eff: i128 = (s as i128) ^ ((-1i128) << 64);
                     ((eff >> 1) as i64, 1i64)
                 }
-                128 => {
-                    // Effective is 129 bits: shift right 65 to fit signed i64, scale +65.
-                    let s: i128 = self.fraction.saturate();
-                    let eff: i256::I256 = s.inflate(true);
-                    let eff_shifted = eff >> 65usize;
-                    let bytes = eff_shifted.to_le_bytes();
-                    let v = i64::from_le_bytes([
-                        bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6],
-                        bytes[7],
-                    ]);
-                    (v, 65i64)
+                _ => {
+                    // Every fraction of 128 bits or more. Effective is FRAC + 1 bits: shift right FRAC - 63 to fit signed i64, and scale by the same.
+                    let shift = Scalar::<F, E>::fraction_bits() - 63;
+                    let low: F = self.fraction.inflate(true).w_shr(shift).deflate();
+                    (low.as_(), shift as i64)
                 }
-                _ => unreachable!(),
             };
             let base = base_i64 as f64;
             let exponent: i32 = (self.exponent ^ E::min_value()).saturate();
@@ -149,61 +88,9 @@ where
     }
 }
 
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + AsPrimitive<f32>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Into<f32> for &Scalar<F, E>
+impl<F: Integer, E: Integer> Into<f32> for &Scalar<F, E>
 where
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     fn into(self) -> f32 {
         if self.is_normal() {
@@ -228,16 +115,12 @@ where
                     let eff: i128 = (s as i128) ^ ((-1i128) << 64);
                     ((eff >> 33) as i32, 33i64)
                 }
-                128 => {
-                    // Effective is 129 bits: shift right 97 to fit i32, scale +97.
-                    let s: i128 = self.fraction.saturate();
-                    let eff: i256::I256 = s.inflate(true);
-                    let eff_shifted = eff >> 97usize;
-                    let bytes = eff_shifted.to_le_bytes();
-                    let v = i32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]);
-                    (v, 97i64)
+                _ => {
+                    // Every fraction of 128 bits or more. Effective is FRAC + 1 bits: shift right FRAC - 31 to fit i32, and scale by the same.
+                    let shift = Scalar::<F, E>::fraction_bits() - 31;
+                    let low: F = self.fraction.inflate(true).w_shr(shift).deflate();
+                    (low.as_(), shift as i64)
                 }
-                _ => unreachable!(),
             };
             let base = base_i32 as f32;
             let exponent: i32 = (self.exponent ^ E::min_value()).saturate();
@@ -287,244 +170,63 @@ where
         }
     }
 }
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + AsPrimitive<f32>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Into<f32> for Scalar<F, E>
+impl<F: Integer, E: Integer> Into<f32> for Scalar<F, E>
 where
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     fn into(self) -> f32 {
         (&self).into()
     }
 }
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + AsPrimitive<f64>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Into<f64> for Scalar<F, E>
+impl<F: Integer, E: Integer> Into<f64> for Scalar<F, E>
 where
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     fn into(self) -> f64 {
         (&self).into()
     }
 }
 
+/// The floor of a normal Scalar's value as an integer of type `T`, saturated at `T`'s bounds.
+///
+/// `exp` is the logical exponent, and the caller has already returned for any `exp` at or past `T`'s width, so `exp < 128`.
+///
+/// value = effective * 2^shift, with effective = inflate(stored) (FRAC + 1 bits, signed) and shift = exp - FRAC + 1 (the + 1 is the ruler shift).
+#[inline]
+fn scaled_integer<F: Integer, E: Integer, T: FullInt>(scalar: &Scalar<F, E>, exp: isize) -> T
+where
+    Scalar<F, E>: ScalarConstants,
+{
+    let effective = scalar.fraction.inflate(true);
+    // exp can be as low as -E::MAX (or isize::MIN once saturated from a wide exponent), so the subtraction runs in i128, where no pair of isize operands can overflow it.
+    let shift = exp as i128 - Scalar::<F, E>::fraction_bits() as i128 + 1;
+    if shift > 0 {
+        // Left shift. shift > 0 means FRAC <= exp < 128, so the fraction is at most 64 bits, its effective value fits i128, and the shifted value has FRAC + 1 + shift = exp + 2 <= 129 bits. That fits the 256-bit workspace with room to spare, so no bit is lost before the saturation reads it.
+        let wide: <i128 as Inflate>::Wide = effective.as_();
+        (wide << shift as usize).saturate()
+    } else {
+        // Right shift: the arithmetic shift floors.
+        // WHY the saturating count: -shift can exceed isize::MAX when exp is isize::MIN. PROOF it changes nothing: `w_shr` returns the sign fill for every count at or past the workspace width, and isize::MAX is past every width, so a count saturated there selects the same result as the true count.
+        let count: isize = (-shift).saturate();
+        effective.w_shr(count).saturate()
+    }
+}
+
 macro_rules! impl_into_int {
     ($($i:ty),*) => {
         $(
-            impl<
-  F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Into<$i> for Scalar<F, E>
+            impl<F: Integer, E: Integer> Into<$i> for Scalar<F, E>
     where
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
                 fn into(self) -> $i {
                     (&self).into()
                 }
             }
 
-            impl<
-  F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Into<$i> for &Scalar<F, E>
+            impl<F: Integer, E: Integer> Into<$i> for &Scalar<F, E>
     where
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
 fn into(self) -> $i {
     // Non-normal values: handle escape classes explicitly.
@@ -539,9 +241,8 @@ fn into(self) -> $i {
         return 0;
     }
 
-    // Normal path (v0.1): value = inflate(stored) * 2^(exp - FRAC_BITS + 1). Compute in I256 to handle any F width (including i128 stored).
+    // Normal path (v0.1): value = inflate(stored) * 2^(exp - FRAC_BITS + 1).
     let exp: isize = (self.exponent ^ E::min_value()).saturate();
-    let frac_bits = Scalar::<F, E>::fraction_bits();
     let target_bits = (core::mem::size_of::<$i>() as isize).wrapping_shl(3);
 
     // Early saturation: if exp is so large that the integer part can't possibly fit in target, short-circuit. Upper bound on |value| is roughly 2^(exp+2) under the new ruler, so bail when exp >= target_bits - 1.
@@ -550,168 +251,29 @@ fn into(self) -> $i {
         return <$i>::MAX;
     }
 
-    // Inflate: effective = stored ^ ((-1) << FRAC_BITS) in I256 space.
-    let stored_wide: I256 = self.fraction.into();
-    let mask: I256 = I256::from(-1i128) << frac_bits;
-    let effective: I256 = stored_wide ^ mask;
-
-    // Scale by 2^(exp - FRAC_BITS + 1); the +1 is the ruler shift.
-    // The upper end is bounded by the early saturation above, but exp can be as low as -E::MAX (or isize::MIN once saturated from an i128 exponent), so the subtraction runs widened to i128, where no isize operand can overflow it.
-    // WHY/PROOF: the floor at -255 is internal math, but needed — |effective| < 2^255, so >> 255 already yields the floor (0 or -1), whereas the unbounded shift wrapped mod 256 and returned garbage for tiny values at E >= 16 bits.
-    let shift = (exp as i128 - frac_bits as i128 + 1).max(-255) as isize;
-    let scaled: I256 = if shift >= 0 {
-        effective << shift
-    } else {
-        effective >> (-shift)
-    };
-
-    saturate_i256::<$i>(scaled)
+    scaled_integer(self, exp)
 }
 }
         )*
     }
 }
 
-/// Saturating I256 → target signed int. Returns target MAX/MIN if out of range.
-#[inline]
-fn saturate_i256<T: FullInt>(v: I256) -> T {
-    let bytes = v.to_le_bytes();
-    let low_i128 = i128::from_le_bytes([
-        bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7], bytes[8],
-        bytes[9], bytes[10], bytes[11], bytes[12], bytes[13], bytes[14], bytes[15],
-    ]);
-    // Expected sign-extension byte in the high 16 bytes.
-    let sign_byte: u8 = if low_i128 < 0 { 0xFF } else { 0x00 };
-    let fits_i128 = bytes[16..32].iter().all(|&b| b == sign_byte);
-    if !fits_i128 {
-        // Overflows i128: pick MAX or MIN by sign of v.
-        return if v < I256::from(0i128) {
-            T::min_value()
-        } else {
-            T::max_value()
-        };
-    }
-    low_i128.saturate::<T>()
-}
-
 impl_into_int!(i8, i16, i32, i64, i128, isize);
 macro_rules! impl_into_uint {
     ($($u:ty),*) => {
         $(
-            impl<
-  F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Into<$u> for Scalar<F, E>
+            impl<F: Integer, E: Integer> Into<$u> for Scalar<F, E>
     where
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
                 fn into(self) -> $u {
                     (&self).into()
                 }
             }
 
-            impl<
-  F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Into<$u> for &Scalar<F, E>
+            impl<F: Integer, E: Integer> Into<$u> for &Scalar<F, E>
     where
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     fn into(self) -> $u {
         if self.is_negative() {
@@ -728,7 +290,6 @@ macro_rules! impl_into_uint {
 
         // Normal positive path (v0.1): value = inflate(stored) * 2^(exp - FRAC_BITS + 1).
         let exp: isize = (self.exponent ^ E::min_value()).saturate();
-        let frac_bits = Scalar::<F, E>::fraction_bits();
         let target_bits = (core::mem::size_of::<$u>() as isize).wrapping_shl(3);
 
         // v0.1 ruler shift: value formula has an extra +1 in the exponent, so effective magnitude is 2× larger at the same stored bits. Saturate one exp bucket earlier than under the old ruler.
@@ -736,100 +297,18 @@ macro_rules! impl_into_uint {
             return <$u>::MAX;
         }
 
-        let stored_wide: I256 = self.fraction.into();
-        let mask: I256 = I256::from(-1i128) << frac_bits;
-        let effective: I256 = stored_wide ^ mask;
-        // v0.1: shift = exp - FRAC + 1 (was exp - FRAC under old ruler).
-        // Widened to i128 and floored at -255 for tiny values, as in the signed conversion.
-        // WHY/PROOF: an I256 shift past 255 wraps mod 256 and returns garbage for tiny values; >> 255 already yields the floor.
-        let shift = (exp as i128 - frac_bits as i128 + 1).max(-255) as isize;
-        let scaled: I256 = if shift >= 0 {
-            effective << shift
-        } else {
-            effective >> (-shift)
-        };
-
-        saturate_u_i256::<$u>(scaled)
+        scaled_integer(self, exp)
     }
 }
         )*
     }
 }
 
-/// Saturating I256 → target unsigned int. Assumes `v` is non-negative. Returns 0 for negative inputs (defensive), target MAX if too large.
-#[inline]
-fn saturate_u_i256<T: FullInt>(v: I256) -> T {
-    if v < I256::from(0i128) {
-        return T::min_value();
-    }
-    let bytes = v.to_le_bytes();
-    let low_u128 = u128::from_le_bytes([
-        bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7], bytes[8],
-        bytes[9], bytes[10], bytes[11], bytes[12], bytes[13], bytes[14], bytes[15],
-    ]);
-    let fits_u128 = bytes[16..32].iter().all(|&b| b == 0);
-    if !fits_u128 {
-        return T::max_value();
-    }
-    low_u128.saturate::<T>()
-}
-
 impl_into_uint!(u8, u16, u32, u64, u128, usize);
 #[allow(private_bounds)]
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Scalar<F, E>
+impl<F: Integer, E: Integer> Scalar<F, E>
 where
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     /// Inherent convenience methods, delegating to the Into<iN>/<uN> impls. Behavior: Zero and Undefined → 0; Infinity → MAX (it has no sign, so it saturates high); Vanished of either sign → 0 (treated as negligible before flooring, so a negative vanished does not floor to -1); Exploded → MIN/MAX by sign; normal values floor (toward negative infinity, not toward zero like `as`) and saturate on overflow; unsigned targets return 0 for any negative value, including negative exploded.
     #[inline]
@@ -1024,6 +503,22 @@ impl_to_ieee_all!(i16, 16, i8, i16, i32, i64, i128);
 impl_to_ieee_all!(i32, 32, i8, i16, i32, i64, i128);
 impl_to_ieee_all!(i64, 64, i8, i16, i32, i64, i128);
 impl_to_ieee_all!(i128, 128, i8, i16, i32, i64, i128);
+
+/// The limb rungs: `to_f32` / `to_f64` thru the same `Into` impls. (The primitive rungs above also carry a legacy per-width body that nothing calls; the limb rungs have none to carry.)
+impl<const L: usize, E: Integer> Scalar<crate::core::int::Int<L>, E>
+where
+    crate::core::int::Int<L>: Integer,
+    Scalar<crate::core::int::Int<L>, E>: ScalarConstants,
+{
+    #[inline]
+    pub fn to_f32(&self) -> f32 {
+        (*self).into()
+    }
+    #[inline]
+    pub fn to_f64(&self) -> f64 {
+        (*self).into()
+    }
+}
 
 impl Scalar<i16, i16> {
     /// Convert a normal (finite, non-zero, non-NaN) f64 literal to `Scalar<i16,i16>` at compile time. Panics at compile time if called with NaN, infinity, or zero.

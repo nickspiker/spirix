@@ -2,69 +2,14 @@
 use crate::core::integer::*;
 use crate::{operators::*, Integer, Scalar, ScalarConstants};
 use core::ops::*;
-use i256::I256;
-use num_traits::{AsPrimitive, WrappingAdd, WrappingMul, WrappingNeg, WrappingSub};
 
 // Scalar + RustType operations
 macro_rules! impl_scalar_op_rust {
     ($trait:ident, $method:ident, $scalar_method:ident, $($t:ty),*) => {
         $(
-         impl<
-         F: Integer
-             + FullInt
-             + Shl<isize, Output = F>
-             + Shr<isize, Output = F>
-             + Shl<F, Output = F>
-             + Shr<F, Output = F>
-             + Shl<E, Output = F>
-             + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-         E: Integer
-             + FullInt
-             + Shl<isize, Output = E>
-             + Shr<isize, Output = E>
-             + Shl<E, Output = E>
-             + Shr<E, Output = E>
-             + Shl<F, Output = E>
-             + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-     > $trait<$t> for &Scalar<F, E>
+         impl<F: Integer, E: Integer> $trait<$t> for &Scalar<F, E>
             where
-            F: Integer,
-            E: Integer,
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<F>,
-            I256: From<E>,
         {
                 type Output = Scalar<F, E>;
 
@@ -74,62 +19,9 @@ macro_rules! impl_scalar_op_rust {
                 }
             }
 
-            impl<
-            F: Integer
-                + FullInt
-                + Shl<isize, Output = F>
-                + Shr<isize, Output = F>
-                + Shl<F, Output = F>
-                + Shr<F, Output = F>
-                + Shl<E, Output = F>
-                + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            E: Integer
-                + FullInt
-                + Shl<isize, Output = E>
-                + Shr<isize, Output = E>
-                + Shl<E, Output = E>
-                + Shr<E, Output = E>
-                + Shl<F, Output = E>
-                + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-        > $trait<$t> for Scalar<F, E>
+            impl<F: Integer, E: Integer> $trait<$t> for Scalar<F, E>
                where
-               F: Integer,
-               E: Integer,
                Scalar<F, E>: ScalarConstants,
-               u8: AsPrimitive<F>,
-               u16: AsPrimitive<F>,
-               u32: AsPrimitive<F>,
-               u64: AsPrimitive<F>,
-               u128: AsPrimitive<F>,
-               usize: AsPrimitive<F>,
-               i8: AsPrimitive<F>,
-               i16: AsPrimitive<F>,
-               i32: AsPrimitive<F>,
-               i64: AsPrimitive<F>,
-               i128: AsPrimitive<F>,
-               isize: AsPrimitive<F>,
-               u8: AsPrimitive<E>,
-               u16: AsPrimitive<E>,
-               u32: AsPrimitive<E>,
-               u64: AsPrimitive<E>,
-               u128: AsPrimitive<E>,
-               usize: AsPrimitive<E>,
-               i8: AsPrimitive<E>,
-               i16: AsPrimitive<E>,
-               i32: AsPrimitive<E>,
-               i64: AsPrimitive<E>,
-               i128: AsPrimitive<E>,
-               isize: AsPrimitive<E>,
-               I256: From<F>,
-               I256: From<E>,
            {
                 type Output = Scalar<F, E>;
 
@@ -138,62 +30,9 @@ macro_rules! impl_scalar_op_rust {
                     (&self).$scalar_method(&scalar_rhs)
                 }
             }
-            impl<
-            F: Integer
-                + FullInt
-                + Shl<isize, Output = F>
-                + Shr<isize, Output = F>
-                + Shl<F, Output = F>
-                + Shr<F, Output = F>
-                + Shl<E, Output = F>
-                + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            E: Integer
-                + FullInt
-                + Shl<isize, Output = E>
-                + Shr<isize, Output = E>
-                + Shl<E, Output = E>
-                + Shr<E, Output = E>
-                + Shl<F, Output = E>
-                + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-        > $trait<$t> for &mut Scalar<F, E>
+            impl<F: Integer, E: Integer> $trait<$t> for &mut Scalar<F, E>
         where
-            F: Integer,
-            E: Integer,
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<F>,
-            I256: From<E>,
         {
             type Output = Scalar<F, E>;
 
@@ -301,62 +140,9 @@ impl_scalar_op_rust!(Rem, rem, scalar_modulus_scalar, f32, f64);
 macro_rules! impl_scalar_assign_op_rust {
     ($trait:ident, $method:ident, $scalar_method:ident, $($t:ty),*) => {
         $(
-         impl<
-         F: Integer
-             + FullInt
-             + Shl<isize, Output = F>
-             + Shr<isize, Output = F>
-             + Shl<F, Output = F>
-             + Shr<F, Output = F>
-             + Shl<E, Output = F>
-             + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-         E: Integer
-             + FullInt
-             + Shl<isize, Output = E>
-             + Shr<isize, Output = E>
-             + Shl<E, Output = E>
-             + Shr<E, Output = E>
-             + Shl<F, Output = E>
-             + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-     > $trait<$t> for Scalar<F, E>
+         impl<F: Integer, E: Integer> $trait<$t> for Scalar<F, E>
      where
-     F: Integer,
-     E: Integer,
      Scalar<F, E>: ScalarConstants,
-     u8: AsPrimitive<F>,
-     u16: AsPrimitive<F>,
-     u32: AsPrimitive<F>,
-     u64: AsPrimitive<F>,
-     u128: AsPrimitive<F>,
-     usize: AsPrimitive<F>,
-     i8: AsPrimitive<F>,
-     i16: AsPrimitive<F>,
-     i32: AsPrimitive<F>,
-     i64: AsPrimitive<F>,
-     i128: AsPrimitive<F>,
-     isize: AsPrimitive<F>,
-     u8: AsPrimitive<E>,
-     u16: AsPrimitive<E>,
-     u32: AsPrimitive<E>,
-     u64: AsPrimitive<E>,
-     u128: AsPrimitive<E>,
-     usize: AsPrimitive<E>,
-     i8: AsPrimitive<E>,
-     i16: AsPrimitive<E>,
-     i32: AsPrimitive<E>,
-     i64: AsPrimitive<E>,
-     i128: AsPrimitive<E>,
-     isize: AsPrimitive<E>,
-     I256: From<F>,
-     I256: From<E>,
  {
                 fn $method(&mut self, rhs: $t) {
                     let scalar_rhs = Scalar::<F, E>::from(rhs);
@@ -462,62 +248,9 @@ impl_scalar_assign_op_rust!(RemAssign, rem_assign, scalar_modulus_scalar, f32, f
 macro_rules! impl_scalar_power_rust {
     ($($t:ty),*) => {
         $(
-         impl<
-         F: Integer
-             + FullInt
-             + Shl<isize, Output = F>
-             + Shr<isize, Output = F>
-             + Shl<F, Output = F>
-             + Shr<F, Output = F>
-             + Shl<E, Output = F>
-             + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-         E: Integer
-             + FullInt
-             + Shl<isize, Output = E>
-             + Shr<isize, Output = E>
-             + Shl<E, Output = E>
-             + Shr<E, Output = E>
-             + Shl<F, Output = E>
-             + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-     > Power<$t> for Scalar<F, E>
+         impl<F: Integer, E: Integer> Power<$t> for Scalar<F, E>
      where
-         F: Integer,
-         E: Integer,
          Scalar<F, E>: ScalarConstants,
-         u8: AsPrimitive<F>,
-         u16: AsPrimitive<F>,
-         u32: AsPrimitive<F>,
-         u64: AsPrimitive<F>,
-         u128: AsPrimitive<F>,
-         usize: AsPrimitive<F>,
-         i8: AsPrimitive<F>,
-         i16: AsPrimitive<F>,
-         i32: AsPrimitive<F>,
-         i64: AsPrimitive<F>,
-         i128: AsPrimitive<F>,
-         isize: AsPrimitive<F>,
-         u8: AsPrimitive<E>,
-         u16: AsPrimitive<E>,
-         u32: AsPrimitive<E>,
-         u64: AsPrimitive<E>,
-         u128: AsPrimitive<E>,
-         usize: AsPrimitive<E>,
-         i8: AsPrimitive<E>,
-         i16: AsPrimitive<E>,
-         i32: AsPrimitive<E>,
-         i64: AsPrimitive<E>,
-         i128: AsPrimitive<E>,
-         isize: AsPrimitive<E>,
-         I256: From<F>,
-         I256: From<E>,
      {
          type Output = Scalar<F, E>;
 
@@ -527,62 +260,9 @@ macro_rules! impl_scalar_power_rust {
          }
      }
 
-     impl<
-     F: Integer
-         + FullInt
-         + Shl<isize, Output = F>
-         + Shr<isize, Output = F>
-         + Shl<F, Output = F>
-         + Shr<F, Output = F>
-         + Shl<E, Output = F>
-         + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-     E: Integer
-         + FullInt
-         + Shl<isize, Output = E>
-         + Shr<isize, Output = E>
-         + Shl<E, Output = E>
-         + Shr<E, Output = E>
-         + Shl<F, Output = E>
-         + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
- > Power<$t> for &Scalar<F, E>
+     impl<F: Integer, E: Integer> Power<$t> for &Scalar<F, E>
  where
-     F: Integer,
-     E: Integer,
      Scalar<F, E>: ScalarConstants,
-     u8: AsPrimitive<F>,
-     u16: AsPrimitive<F>,
-     u32: AsPrimitive<F>,
-     u64: AsPrimitive<F>,
-     u128: AsPrimitive<F>,
-     usize: AsPrimitive<F>,
-     i8: AsPrimitive<F>,
-     i16: AsPrimitive<F>,
-     i32: AsPrimitive<F>,
-     i64: AsPrimitive<F>,
-     i128: AsPrimitive<F>,
-     isize: AsPrimitive<F>,
-     u8: AsPrimitive<E>,
-     u16: AsPrimitive<E>,
-     u32: AsPrimitive<E>,
-     u64: AsPrimitive<E>,
-     u128: AsPrimitive<E>,
-     usize: AsPrimitive<E>,
-     i8: AsPrimitive<E>,
-     i16: AsPrimitive<E>,
-     i32: AsPrimitive<E>,
-     i64: AsPrimitive<E>,
-     i128: AsPrimitive<E>,
-     isize: AsPrimitive<E>,
-     I256: From<F>,
-     I256: From<E>,
  {
      type Output = Scalar<F, E>;
 
@@ -591,62 +271,9 @@ macro_rules! impl_scalar_power_rust {
          self.scalar_power_scalar(&scalar_rhs)
      }
  }
- impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > Power<$t> for &mut Scalar<F, E>
+ impl<F: Integer, E: Integer> Power<$t> for &mut Scalar<F, E>
             where
-                F: Integer,
-                E: Integer,
                 Scalar<F, E>: ScalarConstants,
-                u8: AsPrimitive<F>,
-                u16: AsPrimitive<F>,
-                u32: AsPrimitive<F>,
-                u64: AsPrimitive<F>,
-                u128: AsPrimitive<F>,
-                usize: AsPrimitive<F>,
-                i8: AsPrimitive<F>,
-                i16: AsPrimitive<F>,
-                i32: AsPrimitive<F>,
-                i64: AsPrimitive<F>,
-                i128: AsPrimitive<F>,
-                isize: AsPrimitive<F>,
-                u8: AsPrimitive<E>,
-                u16: AsPrimitive<E>,
-                u32: AsPrimitive<E>,
-                u64: AsPrimitive<E>,
-                u128: AsPrimitive<E>,
-                usize: AsPrimitive<E>,
-                i8: AsPrimitive<E>,
-                i16: AsPrimitive<E>,
-                i32: AsPrimitive<E>,
-                i64: AsPrimitive<E>,
-                i128: AsPrimitive<E>,
-                isize: AsPrimitive<E>,
-                I256: From<F>,
-                I256: From<E>,
             {
                 type Output = Scalar<F, E>;
 
@@ -656,62 +283,9 @@ macro_rules! impl_scalar_power_rust {
                 }
             }
 
-            impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > Logarithm<$t> for &mut Scalar<F, E>
+            impl<F: Integer, E: Integer> Logarithm<$t> for &mut Scalar<F, E>
             where
-                F: Integer,
-                E: Integer,
                 Scalar<F, E>: ScalarConstants,
-                u8: AsPrimitive<F>,
-                u16: AsPrimitive<F>,
-                u32: AsPrimitive<F>,
-                u64: AsPrimitive<F>,
-                u128: AsPrimitive<F>,
-                usize: AsPrimitive<F>,
-                i8: AsPrimitive<F>,
-                i16: AsPrimitive<F>,
-                i32: AsPrimitive<F>,
-                i64: AsPrimitive<F>,
-                i128: AsPrimitive<F>,
-                isize: AsPrimitive<F>,
-                u8: AsPrimitive<E>,
-                u16: AsPrimitive<E>,
-                u32: AsPrimitive<E>,
-                u64: AsPrimitive<E>,
-                u128: AsPrimitive<E>,
-                usize: AsPrimitive<E>,
-                i8: AsPrimitive<E>,
-                i16: AsPrimitive<E>,
-                i32: AsPrimitive<E>,
-                i64: AsPrimitive<E>,
-                i128: AsPrimitive<E>,
-                isize: AsPrimitive<E>,
-                I256: From<F>,
-                I256: From<E>,
             {
                 type Output = Scalar<F, E>;
 
@@ -720,62 +294,9 @@ macro_rules! impl_scalar_power_rust {
                     self.scalar_logarithm_scalar(&scalar_rhs)
                 }
             }
- impl<
-         F: Integer
-             + FullInt
-             + Shl<isize, Output = F>
-             + Shr<isize, Output = F>
-             + Shl<F, Output = F>
-             + Shr<F, Output = F>
-             + Shl<E, Output = F>
-             + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-         E: Integer
-             + FullInt
-             + Shl<isize, Output = E>
-             + Shr<isize, Output = E>
-             + Shl<E, Output = E>
-             + Shr<E, Output = E>
-             + Shl<F, Output = E>
-             + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-     > Logarithm<$t> for Scalar<F, E>
+ impl<F: Integer, E: Integer> Logarithm<$t> for Scalar<F, E>
      where
-         F: Integer,
-         E: Integer,
          Scalar<F, E>: ScalarConstants,
-         u8: AsPrimitive<F>,
-         u16: AsPrimitive<F>,
-         u32: AsPrimitive<F>,
-         u64: AsPrimitive<F>,
-         u128: AsPrimitive<F>,
-         usize: AsPrimitive<F>,
-         i8: AsPrimitive<F>,
-         i16: AsPrimitive<F>,
-         i32: AsPrimitive<F>,
-         i64: AsPrimitive<F>,
-         i128: AsPrimitive<F>,
-         isize: AsPrimitive<F>,
-         u8: AsPrimitive<E>,
-         u16: AsPrimitive<E>,
-         u32: AsPrimitive<E>,
-         u64: AsPrimitive<E>,
-         u128: AsPrimitive<E>,
-         usize: AsPrimitive<E>,
-         i8: AsPrimitive<E>,
-         i16: AsPrimitive<E>,
-         i32: AsPrimitive<E>,
-         i64: AsPrimitive<E>,
-         i128: AsPrimitive<E>,
-         isize: AsPrimitive<E>,
-         I256: From<F>,
-         I256: From<E>,
      {
          type Output = Scalar<F, E>;
 
@@ -785,62 +306,9 @@ macro_rules! impl_scalar_power_rust {
          }
      }
 
-     impl<
-     F: Integer
-         + FullInt
-         + Shl<isize, Output = F>
-         + Shr<isize, Output = F>
-         + Shl<F, Output = F>
-         + Shr<F, Output = F>
-         + Shl<E, Output = F>
-         + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-     E: Integer
-         + FullInt
-         + Shl<isize, Output = E>
-         + Shr<isize, Output = E>
-         + Shl<E, Output = E>
-         + Shr<E, Output = E>
-         + Shl<F, Output = E>
-         + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
- > Logarithm<$t> for &Scalar<F, E>
+     impl<F: Integer, E: Integer> Logarithm<$t> for &Scalar<F, E>
  where
-     F: Integer,
-     E: Integer,
      Scalar<F, E>: ScalarConstants,
-     u8: AsPrimitive<F>,
-     u16: AsPrimitive<F>,
-     u32: AsPrimitive<F>,
-     u64: AsPrimitive<F>,
-     u128: AsPrimitive<F>,
-     usize: AsPrimitive<F>,
-     i8: AsPrimitive<F>,
-     i16: AsPrimitive<F>,
-     i32: AsPrimitive<F>,
-     i64: AsPrimitive<F>,
-     i128: AsPrimitive<F>,
-     isize: AsPrimitive<F>,
-     u8: AsPrimitive<E>,
-     u16: AsPrimitive<E>,
-     u32: AsPrimitive<E>,
-     u64: AsPrimitive<E>,
-     u128: AsPrimitive<E>,
-     usize: AsPrimitive<E>,
-     i8: AsPrimitive<E>,
-     i16: AsPrimitive<E>,
-     i32: AsPrimitive<E>,
-     i64: AsPrimitive<E>,
-     i128: AsPrimitive<E>,
-     isize: AsPrimitive<E>,
-     I256: From<F>,
-     I256: From<E>,
  {
      type Output = Scalar<F, E>;
 
@@ -861,62 +329,9 @@ impl_scalar_power_rust!(f32, f64);
 macro_rules! impl_scalar_comparison_rust {
     ($($t:ty),*) => {
         $(
-         impl<
-         F: Integer
-             + FullInt
-             + Shl<isize, Output = F>
-             + Shr<isize, Output = F>
-             + Shl<F, Output = F>
-             + Shr<F, Output = F>
-             + Shl<E, Output = F>
-             + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-         E: Integer
-             + FullInt
-             + Shl<isize, Output = E>
-             + Shr<isize, Output = E>
-             + Shl<E, Output = E>
-             + Shr<E, Output = E>
-             + Shl<F, Output = E>
-             + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-     > Min<$t> for Scalar<F, E>
+         impl<F: Integer, E: Integer> Min<$t> for Scalar<F, E>
      where
-         F: Integer,
-         E: Integer,
          Scalar<F, E>: ScalarConstants,
-         u8: AsPrimitive<F>,
-         u16: AsPrimitive<F>,
-         u32: AsPrimitive<F>,
-         u64: AsPrimitive<F>,
-         u128: AsPrimitive<F>,
-         usize: AsPrimitive<F>,
-         i8: AsPrimitive<F>,
-         i16: AsPrimitive<F>,
-         i32: AsPrimitive<F>,
-         i64: AsPrimitive<F>,
-         i128: AsPrimitive<F>,
-         isize: AsPrimitive<F>,
-         u8: AsPrimitive<E>,
-         u16: AsPrimitive<E>,
-         u32: AsPrimitive<E>,
-         u64: AsPrimitive<E>,
-         u128: AsPrimitive<E>,
-         usize: AsPrimitive<E>,
-         i8: AsPrimitive<E>,
-         i16: AsPrimitive<E>,
-         i32: AsPrimitive<E>,
-         i64: AsPrimitive<E>,
-         i128: AsPrimitive<E>,
-         isize: AsPrimitive<E>,
-         I256: From<F>,
-         I256: From<E>,
      {
          type Output = Scalar<F, E>;
 
@@ -926,62 +341,9 @@ macro_rules! impl_scalar_comparison_rust {
          }
      }
 
-     impl<
-     F: Integer
-         + FullInt
-         + Shl<isize, Output = F>
-         + Shr<isize, Output = F>
-         + Shl<F, Output = F>
-         + Shr<F, Output = F>
-         + Shl<E, Output = F>
-         + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-     E: Integer
-         + FullInt
-         + Shl<isize, Output = E>
-         + Shr<isize, Output = E>
-         + Shl<E, Output = E>
-         + Shr<E, Output = E>
-         + Shl<F, Output = E>
-         + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-     > Max<$t> for Scalar<F, E>
+     impl<F: Integer, E: Integer> Max<$t> for Scalar<F, E>
      where
-         F: Integer,
-         E: Integer,
          Scalar<F, E>: ScalarConstants,
-         u8: AsPrimitive<F>,
-         u16: AsPrimitive<F>,
-         u32: AsPrimitive<F>,
-         u64: AsPrimitive<F>,
-         u128: AsPrimitive<F>,
-         usize: AsPrimitive<F>,
-         i8: AsPrimitive<F>,
-         i16: AsPrimitive<F>,
-         i32: AsPrimitive<F>,
-         i64: AsPrimitive<F>,
-         i128: AsPrimitive<F>,
-         isize: AsPrimitive<F>,
-         u8: AsPrimitive<E>,
-         u16: AsPrimitive<E>,
-         u32: AsPrimitive<E>,
-         u64: AsPrimitive<E>,
-         u128: AsPrimitive<E>,
-         usize: AsPrimitive<E>,
-         i8: AsPrimitive<E>,
-         i16: AsPrimitive<E>,
-         i32: AsPrimitive<E>,
-         i64: AsPrimitive<E>,
-         i128: AsPrimitive<E>,
-         isize: AsPrimitive<E>,
-         I256: From<F>,
-         I256: From<E>,
      {
          type Output = Scalar<F, E>;
 
@@ -998,62 +360,9 @@ macro_rules! impl_scalar_comparison_rust {
 macro_rules! impl_scalar_clamp_rust {
     ($($t:ty),*) => {
         $(
-         impl<
-         F: Integer
-             + FullInt
-             + Shl<isize, Output = F>
-             + Shr<isize, Output = F>
-             + Shl<F, Output = F>
-             + Shr<F, Output = F>
-             + Shl<E, Output = F>
-             + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-         E: Integer
-             + FullInt
-             + Shl<isize, Output = E>
-             + Shr<isize, Output = E>
-             + Shl<E, Output = E>
-             + Shr<E, Output = E>
-             + Shl<F, Output = E>
-             + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-     > Clamp<$t, $t> for Scalar<F, E>
+         impl<F: Integer, E: Integer> Clamp<$t, $t> for Scalar<F, E>
      where
-         F: Integer,
-         E: Integer,
          Scalar<F, E>: ScalarConstants,
-         u8: AsPrimitive<F>,
-         u16: AsPrimitive<F>,
-         u32: AsPrimitive<F>,
-         u64: AsPrimitive<F>,
-         u128: AsPrimitive<F>,
-         usize: AsPrimitive<F>,
-         i8: AsPrimitive<F>,
-         i16: AsPrimitive<F>,
-         i32: AsPrimitive<F>,
-         i64: AsPrimitive<F>,
-         i128: AsPrimitive<F>,
-         isize: AsPrimitive<F>,
-         u8: AsPrimitive<E>,
-         u16: AsPrimitive<E>,
-         u32: AsPrimitive<E>,
-         u64: AsPrimitive<E>,
-         u128: AsPrimitive<E>,
-         usize: AsPrimitive<E>,
-         i8: AsPrimitive<E>,
-         i16: AsPrimitive<E>,
-         i32: AsPrimitive<E>,
-         i64: AsPrimitive<E>,
-         i128: AsPrimitive<E>,
-         isize: AsPrimitive<E>,
-         I256: From<F>,
-         I256: From<E>,
      {
          type Output = Scalar<F, E>;
 
@@ -1078,62 +387,9 @@ macro_rules! impl_scalar_shift_rust {
     ($($t:ty),*) => {
         $(
               // &mut Scalar << primitive
-              impl<
-              F: Integer
-                  + FullInt
-                  + Shl<isize, Output = F>
-                  + Shr<isize, Output = F>
-                  + Shl<F, Output = F>
-                  + Shr<F, Output = F>
-                  + Shl<E, Output = F>
-                  + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-              E: Integer
-                  + FullInt
-                  + Shl<isize, Output = E>
-                  + Shr<isize, Output = E>
-                  + Shl<E, Output = E>
-                  + Shr<E, Output = E>
-                  + Shl<F, Output = E>
-                  + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-          > Shl<$t> for &mut Scalar<F, E>
+              impl<F: Integer, E: Integer> Shl<$t> for &mut Scalar<F, E>
               where
-              F: Integer,
-              E: Integer,
               Scalar<F, E>: ScalarConstants,
-              u8: AsPrimitive<F>,
-              u16: AsPrimitive<F>,
-              u32: AsPrimitive<F>,
-              u64: AsPrimitive<F>,
-              u128: AsPrimitive<F>,
-              usize: AsPrimitive<F>,
-              i8: AsPrimitive<F>,
-              i16: AsPrimitive<F>,
-              i32: AsPrimitive<F>,
-              i64: AsPrimitive<F>,
-              i128: AsPrimitive<F>,
-              isize: AsPrimitive<F>,
-              u8: AsPrimitive<E>,
-              u16: AsPrimitive<E>,
-              u32: AsPrimitive<E>,
-              u64: AsPrimitive<E>,
-              u128: AsPrimitive<E>,
-              usize: AsPrimitive<E>,
-              i8: AsPrimitive<E>,
-              i16: AsPrimitive<E>,
-              i32: AsPrimitive<E>,
-              i64: AsPrimitive<E>,
-              i128: AsPrimitive<E>,
-              isize: AsPrimitive<E>,
-              I256: From<F>,
-              I256: From<E>,
           {
               type Output = Scalar<F, E>;
 
@@ -1142,62 +398,9 @@ macro_rules! impl_scalar_shift_rust {
               }
           }
          // Owned << primitive
-         impl<
-         F: Integer
-             + FullInt
-             + Shl<isize, Output = F>
-             + Shr<isize, Output = F>
-             + Shl<F, Output = F>
-             + Shr<F, Output = F>
-             + Shl<E, Output = F>
-             + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-         E: Integer
-             + FullInt
-             + Shl<isize, Output = E>
-             + Shr<isize, Output = E>
-             + Shl<E, Output = E>
-             + Shr<E, Output = E>
-             + Shl<F, Output = E>
-             + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-     > Shl<$t> for Scalar<F, E>
+         impl<F: Integer, E: Integer> Shl<$t> for Scalar<F, E>
      where
-         F: Integer,
-         E: Integer,
          Scalar<F, E>: ScalarConstants,
-         u8: AsPrimitive<F>,
-         u16: AsPrimitive<F>,
-         u32: AsPrimitive<F>,
-         u64: AsPrimitive<F>,
-         u128: AsPrimitive<F>,
-         usize: AsPrimitive<F>,
-         i8: AsPrimitive<F>,
-         i16: AsPrimitive<F>,
-         i32: AsPrimitive<F>,
-         i64: AsPrimitive<F>,
-         i128: AsPrimitive<F>,
-         isize: AsPrimitive<F>,
-         u8: AsPrimitive<E>,
-         u16: AsPrimitive<E>,
-         u32: AsPrimitive<E>,
-         u64: AsPrimitive<E>,
-         u128: AsPrimitive<E>,
-         usize: AsPrimitive<E>,
-         i8: AsPrimitive<E>,
-         i16: AsPrimitive<E>,
-         i32: AsPrimitive<E>,
-         i64: AsPrimitive<E>,
-         i128: AsPrimitive<E>,
-         isize: AsPrimitive<E>,
-         I256: From<F>,
-         I256: From<E>,
      {
          type Output = Scalar<F, E>;
 
@@ -1207,62 +410,9 @@ macro_rules! impl_scalar_shift_rust {
      }
 
      // Reference << primitive
-     impl<
-         F: Integer
-             + FullInt
-             + Shl<isize, Output = F>
-             + Shr<isize, Output = F>
-             + Shl<F, Output = F>
-             + Shr<F, Output = F>
-             + Shl<E, Output = F>
-             + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-         E: Integer
-             + FullInt
-             + Shl<isize, Output = E>
-             + Shr<isize, Output = E>
-             + Shl<E, Output = E>
-             + Shr<E, Output = E>
-             + Shl<F, Output = E>
-             + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-     > Shl<$t> for &Scalar<F, E>
+     impl<F: Integer, E: Integer> Shl<$t> for &Scalar<F, E>
      where
-         F: Integer,
-         E: Integer,
          Scalar<F, E>: ScalarConstants,
-         u8: AsPrimitive<F>,
-         u16: AsPrimitive<F>,
-         u32: AsPrimitive<F>,
-         u64: AsPrimitive<F>,
-         u128: AsPrimitive<F>,
-         usize: AsPrimitive<F>,
-         i8: AsPrimitive<F>,
-         i16: AsPrimitive<F>,
-         i32: AsPrimitive<F>,
-         i64: AsPrimitive<F>,
-         i128: AsPrimitive<F>,
-         isize: AsPrimitive<F>,
-         u8: AsPrimitive<E>,
-         u16: AsPrimitive<E>,
-         u32: AsPrimitive<E>,
-         u64: AsPrimitive<E>,
-         u128: AsPrimitive<E>,
-         usize: AsPrimitive<E>,
-         i8: AsPrimitive<E>,
-         i16: AsPrimitive<E>,
-         i32: AsPrimitive<E>,
-         i64: AsPrimitive<E>,
-         i128: AsPrimitive<E>,
-         isize: AsPrimitive<E>,
-         I256: From<F>,
-         I256: From<E>,
      {
          type Output = Scalar<F, E>;
 
@@ -1271,62 +421,9 @@ macro_rules! impl_scalar_shift_rust {
          }
      }
 // &mut Scalar >> primitive
-impl<
-F: Integer
-    + FullInt
-    + Shl<isize, Output = F>
-    + Shr<isize, Output = F>
-    + Shl<F, Output = F>
-    + Shr<F, Output = F>
-    + Shl<E, Output = F>
-    + Shr<E, Output = F>
-    + WrappingNeg
-    + WrappingAdd
-    + WrappingMul
-    + WrappingSub,
-E: Integer
-    + FullInt
-    + Shl<isize, Output = E>
-    + Shr<isize, Output = E>
-    + Shl<E, Output = E>
-    + Shr<E, Output = E>
-    + Shl<F, Output = E>
-    + Shr<F, Output = E>
-    + WrappingNeg
-    + WrappingAdd
-    + WrappingMul
-    + WrappingSub,
-> Shr<$t> for &mut Scalar<F, E>
+impl<F: Integer, E: Integer> Shr<$t> for &mut Scalar<F, E>
 where
-F: Integer,
-E: Integer,
 Scalar<F, E>: ScalarConstants,
-u8: AsPrimitive<F>,
-u16: AsPrimitive<F>,
-u32: AsPrimitive<F>,
-u64: AsPrimitive<F>,
-u128: AsPrimitive<F>,
-usize: AsPrimitive<F>,
-i8: AsPrimitive<F>,
-i16: AsPrimitive<F>,
-i32: AsPrimitive<F>,
-i64: AsPrimitive<F>,
-i128: AsPrimitive<F>,
-isize: AsPrimitive<F>,
-u8: AsPrimitive<E>,
-u16: AsPrimitive<E>,
-u32: AsPrimitive<E>,
-u64: AsPrimitive<E>,
-u128: AsPrimitive<E>,
-usize: AsPrimitive<E>,
-i8: AsPrimitive<E>,
-i16: AsPrimitive<E>,
-i32: AsPrimitive<E>,
-i64: AsPrimitive<E>,
-i128: AsPrimitive<E>,
-isize: AsPrimitive<E>,
-I256: From<F>,
-I256: From<E>,
 {
 type Output = Scalar<F, E>;
 
@@ -1335,62 +432,9 @@ fn shr(self, rhs: $t) -> Self::Output {
 }
 }
      // Owned >> primitive
-     impl<
-         F: Integer
-             + FullInt
-             + Shl<isize, Output = F>
-             + Shr<isize, Output = F>
-             + Shl<F, Output = F>
-             + Shr<F, Output = F>
-             + Shl<E, Output = F>
-             + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-         E: Integer
-             + FullInt
-             + Shl<isize, Output = E>
-             + Shr<isize, Output = E>
-             + Shl<E, Output = E>
-             + Shr<E, Output = E>
-             + Shl<F, Output = E>
-             + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-     > Shr<$t> for Scalar<F, E>
+     impl<F: Integer, E: Integer> Shr<$t> for Scalar<F, E>
      where
-         F: Integer,
-         E: Integer,
          Scalar<F, E>: ScalarConstants,
-         u8: AsPrimitive<F>,
-         u16: AsPrimitive<F>,
-         u32: AsPrimitive<F>,
-         u64: AsPrimitive<F>,
-         u128: AsPrimitive<F>,
-         usize: AsPrimitive<F>,
-         i8: AsPrimitive<F>,
-         i16: AsPrimitive<F>,
-         i32: AsPrimitive<F>,
-         i64: AsPrimitive<F>,
-         i128: AsPrimitive<F>,
-         isize: AsPrimitive<F>,
-         u8: AsPrimitive<E>,
-         u16: AsPrimitive<E>,
-         u32: AsPrimitive<E>,
-         u64: AsPrimitive<E>,
-         u128: AsPrimitive<E>,
-         usize: AsPrimitive<E>,
-         i8: AsPrimitive<E>,
-         i16: AsPrimitive<E>,
-         i32: AsPrimitive<E>,
-         i64: AsPrimitive<E>,
-         i128: AsPrimitive<E>,
-         isize: AsPrimitive<E>,
-         I256: From<F>,
-         I256: From<E>,
      {
          type Output = Scalar<F, E>;
 
@@ -1400,62 +444,9 @@ fn shr(self, rhs: $t) -> Self::Output {
      }
 
      // Reference >> primitive
-     impl<
-         F: Integer
-             + FullInt
-             + Shl<isize, Output = F>
-             + Shr<isize, Output = F>
-             + Shl<F, Output = F>
-             + Shr<F, Output = F>
-             + Shl<E, Output = F>
-             + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-         E: Integer
-             + FullInt
-             + Shl<isize, Output = E>
-             + Shr<isize, Output = E>
-             + Shl<E, Output = E>
-             + Shr<E, Output = E>
-             + Shl<F, Output = E>
-             + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-     > Shr<$t> for &Scalar<F, E>
+     impl<F: Integer, E: Integer> Shr<$t> for &Scalar<F, E>
      where
-         F: Integer,
-         E: Integer,
          Scalar<F, E>: ScalarConstants,
-         u8: AsPrimitive<F>,
-         u16: AsPrimitive<F>,
-         u32: AsPrimitive<F>,
-         u64: AsPrimitive<F>,
-         u128: AsPrimitive<F>,
-         usize: AsPrimitive<F>,
-         i8: AsPrimitive<F>,
-         i16: AsPrimitive<F>,
-         i32: AsPrimitive<F>,
-         i64: AsPrimitive<F>,
-         i128: AsPrimitive<F>,
-         isize: AsPrimitive<F>,
-         u8: AsPrimitive<E>,
-         u16: AsPrimitive<E>,
-         u32: AsPrimitive<E>,
-         u64: AsPrimitive<E>,
-         u128: AsPrimitive<E>,
-         usize: AsPrimitive<E>,
-         i8: AsPrimitive<E>,
-         i16: AsPrimitive<E>,
-         i32: AsPrimitive<E>,
-         i64: AsPrimitive<E>,
-         i128: AsPrimitive<E>,
-         isize: AsPrimitive<E>,
-         I256: From<F>,
-         I256: From<E>,
      {
          type Output = Scalar<F, E>;
 
@@ -1474,62 +465,9 @@ macro_rules! impl_scalar_shift_assign_rust {
     ($($t:ty),*) => {
         $(
             // Scalar <<= primitive
-            impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > ShlAssign<$t> for Scalar<F, E>
+            impl<F: Integer, E: Integer> ShlAssign<$t> for Scalar<F, E>
                 where
-                F: Integer,
-                E: Integer,
                 Scalar<F, E>: ScalarConstants,
-                u8: AsPrimitive<F>,
-                u16: AsPrimitive<F>,
-                u32: AsPrimitive<F>,
-                u64: AsPrimitive<F>,
-                u128: AsPrimitive<F>,
-                usize: AsPrimitive<F>,
-                i8: AsPrimitive<F>,
-                i16: AsPrimitive<F>,
-                i32: AsPrimitive<F>,
-                i64: AsPrimitive<F>,
-                i128: AsPrimitive<F>,
-                isize: AsPrimitive<F>,
-                u8: AsPrimitive<E>,
-                u16: AsPrimitive<E>,
-                u32: AsPrimitive<E>,
-                u64: AsPrimitive<E>,
-                u128: AsPrimitive<E>,
-                usize: AsPrimitive<E>,
-                i8: AsPrimitive<E>,
-                i16: AsPrimitive<E>,
-                i32: AsPrimitive<E>,
-                i64: AsPrimitive<E>,
-                i128: AsPrimitive<E>,
-                isize: AsPrimitive<E>,
-                I256: From<F>,
-                I256: From<E>,
             {
                 fn shl_assign(&mut self, rhs: $t) {
                         *self=self.scalar_shl_integer(&rhs.saturate());
@@ -1537,62 +475,9 @@ macro_rules! impl_scalar_shift_assign_rust {
             }
 
             // Scalar >>= primitive
-            impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > ShrAssign<$t> for Scalar<F, E>
+            impl<F: Integer, E: Integer> ShrAssign<$t> for Scalar<F, E>
                 where
-                F: Integer,
-                E: Integer,
                 Scalar<F, E>: ScalarConstants,
-                u8: AsPrimitive<F>,
-                u16: AsPrimitive<F>,
-                u32: AsPrimitive<F>,
-                u64: AsPrimitive<F>,
-                u128: AsPrimitive<F>,
-                usize: AsPrimitive<F>,
-                i8: AsPrimitive<F>,
-                i16: AsPrimitive<F>,
-                i32: AsPrimitive<F>,
-                i64: AsPrimitive<F>,
-                i128: AsPrimitive<F>,
-                isize: AsPrimitive<F>,
-                u8: AsPrimitive<E>,
-                u16: AsPrimitive<E>,
-                u32: AsPrimitive<E>,
-                u64: AsPrimitive<E>,
-                u128: AsPrimitive<E>,
-                usize: AsPrimitive<E>,
-                i8: AsPrimitive<E>,
-                i16: AsPrimitive<E>,
-                i32: AsPrimitive<E>,
-                i64: AsPrimitive<E>,
-                i128: AsPrimitive<E>,
-                isize: AsPrimitive<E>,
-                I256: From<F>,
-                I256: From<E>,
             {
                 fn shr_assign(&mut self, rhs: $t) {
                         *self=self.scalar_shr_integer(&rhs.saturate());

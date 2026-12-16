@@ -1,65 +1,12 @@
+use crate::core::integer::Cast;
 use crate::core::integer::*;
 use crate::core::undefined::*;
 use crate::{Circle, CircleConstants, Integer, Scalar, ScalarConstants};
-use core::ops::*;
-use i256::I256;
-use num_traits::{AsPrimitive, WrappingAdd, WrappingMul, WrappingNeg, WrappingSub};
 #[allow(private_bounds)]
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Circle<F, E>
+impl<F: Integer, E: Integer> Circle<F, E>
 where
     Circle<F, E>: CircleConstants,
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     /// Subtracts another Circle from this Circle
     ///
@@ -117,21 +64,22 @@ where
             };
 
             let exp_diff = big.exponent.wrapping_sub(&small.exponent);
-            let frac_bits_e: E = Self::fraction_bits().as_();
-            if exp_diff.into_unsigned() >= frac_bits_e.into_unsigned() {
-                return if self_is_big { *self } else { -circle };
-            }
-
-            let shift: isize = exp_diff.saturate();
-            let big_r = big.real.sign_extend().w_shl(shift);
-            let big_i = big.imaginary.sign_extend().w_shl(shift);
+            // The gap as a count, not as an E: a fraction's width need not fit the exponent type (256 bits against an i8), and the wrapped difference read signed turns negative past E::MAX.
+            let shift: isize = exp_diff.into_unsigned().saturate();
+            // Alignment in the double-width workspace. A component has FRAC - 1 bits of headroom above it, so the big operand is raised by the gap up to that, and past that the small one comes down the rest of the way. Coming down is an arithmetic shift, a floor, and a floor added to an integer is the floor of the sum: each component is the floored exact sum at every gap, as in Scalar add. A small operand far below the last place leaves a component as it is when it adds to it and takes it to the value just below when it takes from it.
+            let headroom = Self::fraction_bits().wrapping_sub(1);
+            let raise = if shift < headroom { shift } else { headroom };
+            let lower = shift.wrapping_sub(raise);
+            let big_r = big.real.sign_extend().w_shl(raise);
+            let big_i = big.imaginary.sign_extend().w_shl(raise);
             let small_r = small.real.sign_extend();
             let small_i = small.imaginary.sign_extend();
             // self - circle: when self is big, big_aligned - small_native; when circle is big, small_native - big_aligned.
+            // The operand that comes down is floored as it enters the sum: taken from big it enters negated, so it is negated before the shift (big - small = big + floor(-small)).
             let (result_r, result_i) = if self_is_big {
-                (big_r.w_sub(small_r), big_i.w_sub(small_i))
+                (big_r.w_add(small_r.w_neg().w_shr(lower)), big_i.w_add(small_i.w_neg().w_shr(lower)))
             } else {
-                (small_r.w_sub(big_r), small_i.w_sub(big_i))
+                (small_r.w_shr(lower).w_sub(big_r), small_i.w_shr(lower).w_sub(big_i))
             };
 
             if result_r.w_is_zero() && result_i.w_is_zero() {
@@ -160,7 +108,7 @@ where
             return Circle::circle_sum_settle(
                 canonical_r.deflate(),
                 canonical_i.deflate(),
-                small.exponent,
+                big.exponent.cycle_widen().w_sub(raise.as_()),
                 delta,
             );
         }

@@ -2,69 +2,12 @@ use crate::core::integer::*;
 use crate::core::undefined::*;
 use crate::implementations::bitwise::BitwiseOp;
 use crate::{Circle, CircleConstants, Integer, Scalar, ScalarConstants};
-use core::ops::*;
-use i256::I256;
-use num_traits::AsPrimitive;
-use num_traits::WrappingAdd;
-use num_traits::WrappingMul;
-use num_traits::WrappingNeg;
-use num_traits::WrappingSub;
+use crate::core::integer::Cast;
 #[allow(private_bounds)]
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Circle<F, E>
+impl<F: Integer, E: Integer> Circle<F, E>
 where
     Circle<F, E>: CircleConstants,
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     pub(crate) fn aligned_and(&self, other: &Circle<F, E>) -> Circle<F, E> {
         if !self.is_normal() || !other.is_normal() {
@@ -495,7 +438,7 @@ where
         }
         Self::circle_bitwise_compute(big, small, exp_diff.saturate(), BitwiseOp::Xor)
     }
-    /// Per-component bitwise op on overlapping wide-sign-extended fractions. Replaces the prior 5-arm width-specific match (i16/i32/i64/i128/I256) — WideOps abstracts the wider type, so a single signed_extend → shift → op → normalize pipeline covers all widths. Mirrors scalar_bitwise_normal's tail but normalizes for Circle's N1 fraction (magnitude bit at FRAC-2 not FRAC-1, hence `leading-1` shift instead of `leading`).
+    /// Per-component bitwise op on overlapping wide-sign-extended fractions. Replaces the prior 5-arm width-specific match (i16/i32/i64/i128/256-bit) — WideOps abstracts the wider type, so a single signed_extend → shift → op → normalize pipeline covers all widths. Mirrors scalar_bitwise_normal's tail but normalizes for Circle's N1 fraction (magnitude bit at FRAC-2 not FRAC-1, hence `leading-1` shift instead of `leading`).
     fn circle_bitwise_compute(big: &Self, small: &Self, shift: isize, op: BitwiseOp) -> Self {
         let mut big_r = big.real.sign_extend();
         big_r.w_shl_assign(shift);

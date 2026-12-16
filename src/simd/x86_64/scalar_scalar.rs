@@ -12,9 +12,9 @@ const PACKED_LAYOUT: bool = core::mem::size_of::<ScalarF4E4>() == 4
 
 /// Subtracts 8x ScalarF4E4 with AVX2, bit-identical to `a[i] - b[i]`.
 ///
-/// The vector path mirrors `scalar_subtract_scalar` for the common case: both operands normal (stored exponent nonzero), the smaller operand either aligned by a shift of at most FRAC-2 or dropped entirely, and the normalized result landing inside the exponent cycle.
+/// The vector path mirrors `scalar_subtract_scalar` for the common case: both operands normal (stored exponent nonzero), the exponents at most FRAC-2 apart, and the normalized result landing inside the exponent cycle.
 ///
-/// Lanes outside that case (any Zero, Infinity, exploded, vanished or undefined operand, a result that explodes or vanishes, or negating a dropped subtrahend sitting on a ±1.0 fraction boundary) are recomputed with the scalar operator after the vector store.
+/// Lanes outside that case (any Zero, Infinity, exploded, vanished or undefined operand, a result that explodes or vanishes, or exponents further apart than FRAC-2) are recomputed with the scalar operator after the vector store.
 ///
 /// # Safety
 ///
@@ -54,7 +54,7 @@ pub unsafe fn scalar_subtract_batch_avx2_8op(
     // big_is_self is a strict unsigned greater-than, so equal exponents treat b as big, matching the scalar code.
     let a_big = _mm256_cmpgt_epi32(ea, eb);
     let diff = _mm256_abs_epi32(_mm256_sub_epi32(ea, eb));
-    // The scalar code drops the smaller operand when the i16 wrapped difference is negative or the shift is at least FRAC-1 = 15, which together is diff > 14.
+    // Up to a gap of FRAC-2 = 14 the scalar code raises the big operand by the whole gap, which is the vector path below. Past that it also brings the small operand down and floors it; those lanes go to the scalar operator.
     let lost = _mm256_cmpgt_epi32(diff, _mm256_set1_epi32(14));
 
     // Shift whichever operand is big left by diff, then subtract in operand order: big_f - small_f when a is big, small_f - big_f otherwise, which is always a' - b'.
@@ -101,21 +101,10 @@ pub unsafe fn scalar_subtract_batch_avx2_8op(
     // An exact zero difference is Spirix Zero, which is all-zero bits.
     let main_out = _mm256_andnot_si256(r_zero, main_out);
 
-    // Dropped smaller operand: a when a is big, otherwise -b, which for a normal is wrapping_neg of the fraction except at the ±1.0 boundary fractions 0x8000 and 0x0000.
-    let neg_b = _mm256_or_si256(
-        _mm256_slli_epi32(eb, 16),
-        _mm256_and_si256(_mm256_sub_epi32(zero, fb), low16),
-    );
-    let lost_out = _mm256_blendv_epi8(neg_b, va, a_big);
-    let out = _mm256_blendv_epi8(main_out, lost_out, lost);
+    let out = main_out;
 
-    let b_boundary = _mm256_or_si256(
-        _mm256_cmpeq_epi32(fb, zero),
-        _mm256_cmpeq_epi32(fb, _mm256_set1_epi32(i16::MIN as i32)),
-    );
-    let lost_slow = _mm256_andnot_si256(a_big, _mm256_and_si256(lost, b_boundary));
     let main_slow = _mm256_andnot_si256(lost, _mm256_andnot_si256(r_zero, escapes));
-    let slow = _mm256_or_si256(not_normal, _mm256_or_si256(lost_slow, main_slow));
+    let slow = _mm256_or_si256(not_normal, _mm256_or_si256(lost, main_slow));
 
     _mm256_storeu_si256(result.as_mut_ptr() as *mut __m256i, out);
 

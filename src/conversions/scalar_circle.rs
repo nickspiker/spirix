@@ -1,69 +1,16 @@
 use crate::constants::{CircleConstants, ScalarConstants};
-use crate::core::integer::{Deflate, FullInt, IntConvert, WideOps};
+use crate::core::integer::{Deflate, FullInt, WideOps};
 use crate::core::undefined::*;
 use crate::{Circle, Integer, Scalar};
-use core::ops::*;
-use i256::I256;
-use num_traits::{AsPrimitive, WrappingAdd, WrappingMul, WrappingNeg, WrappingSub};
+use crate::core::integer::Cast;
 /// # Scalar to Circle Conversions
 ///
 /// This module provides implementations for creating Circle complex number values from Scalar real number values. It handles combining separate real and imaginary components while maintaining proper normalization and handling special cases.
 #[allow(private_bounds)]
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Circle<F, E>
+impl<F: Integer, E: Integer> Circle<F, E>
 where
     Circle<F, E>: CircleConstants,
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     /// # Create a Circle from Components
     ///
@@ -215,9 +162,8 @@ where
                 exponent: to_circle_exp(real.exponent),
             };
         }
-        // fraction_bits (at most 128) always fits the unsigned cycle range of any E (at least 8 bits), so funnel it thru E and zero-extend like the exponents.
-        let fb_e: E = Self::fraction_bits().as_();
-        let fb_w = fb_e.cycle_widen();
+        // fraction_bits goes into the exponent's double width directly: past the primitive rungs it need not fit E itself (256 bits against an i8), and the double width holds every rung's.
+        let fb_w: <E as crate::core::integer::Inflate>::Wide = Self::fraction_bits().as_();
         if pr > pi {
             let diff = pr.w_sub(pi);
             if diff >= fb_w {

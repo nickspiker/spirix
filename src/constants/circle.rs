@@ -71,6 +71,49 @@ pub trait CircleConstants {
     /// Approximately square root of two (√2 ≈ 1.41421356237309504880...)
     const SQRT_TWO: Self;
 }
+/// The trait impl for one type: each associated constant forwards to the inherent constant of the same name, so the values are written once per type and reachable both ways.
+macro_rules! forward_circle_constants {
+    ($f:ty, $e:ty) => {
+        impl CircleConstants for Circle<$f, $e> {
+            const MAX: Self = Self::MAX;
+            const MIN: Self = Self::MIN;
+            const MIN_POS: Self = Self::MIN_POS;
+            const MAX_NEG: Self = Self::MAX_NEG;
+            const POS_NORMAL_EPSILON: Self = Self::POS_NORMAL_EPSILON;
+            const NEG_NORMAL_EPSILON: Self = Self::NEG_NORMAL_EPSILON;
+            const MAX_CONTIGUOUS: Self = Self::MAX_CONTIGUOUS;
+            const MIN_CONTIGUOUS: Self = Self::MIN_CONTIGUOUS;
+            const ZERO: Self = Self::ZERO;
+            const INFINITY: Self = Self::INFINITY;
+            const ONE: Self = Self::ONE;
+            const NEG_ONE: Self = Self::NEG_ONE;
+            const EFFECTIVELY_POS_ONE: Self = Self::EFFECTIVELY_POS_ONE;
+            const EFFECTIVELY_NEG_ONE: Self = Self::EFFECTIVELY_NEG_ONE;
+            const TWO: Self = Self::TWO;
+            const HALF: Self = Self::HALF;
+            const POS_I: Self = Self::POS_I;
+            const NEG_I: Self = Self::NEG_I;
+            const PI: Self = Self::PI;
+            const NEG_PI: Self = Self::NEG_PI;
+            const TAU: Self = Self::TAU;
+            const NEG_TAU: Self = Self::NEG_TAU;
+            const TWO_PI: Self = Self::TWO_PI;
+            const PI_OVER_TWO: Self = Self::PI_OVER_TWO;
+            const NEG_PI_OVER_TWO: Self = Self::NEG_PI_OVER_TWO;
+            const PI_OVER_THREE: Self = Self::PI_OVER_THREE;
+            const PI_OVER_FOUR: Self = Self::PI_OVER_FOUR;
+            const PI_OVER_SIX: Self = Self::PI_OVER_SIX;
+            const PI_OVER_EIGHT: Self = Self::PI_OVER_EIGHT;
+            const ONE_OVER_PI: Self = Self::ONE_OVER_PI;
+            const TWO_OVER_PI: Self = Self::TWO_OVER_PI;
+            const E: Self = Self::E;
+            const LN_TWO: Self = Self::LN_TWO;
+            const LB_E: Self = Self::LB_E;
+            const SQRT_TWO: Self = Self::SQRT_TWO;
+        }
+    };
+}
+
 macro_rules! impl_circle_constants {
     ($($f:ty, $e:ty);*) => {
         $(
@@ -109,11 +152,13 @@ macro_rules! impl_circle_constants {
         exponent: ((1isize.wrapping_sub(((core::mem::size_of::<$f>() * 8) as isize) as isize)) as $e) ^ <$e>::MIN,
     };
     /// Granularity between -1 and -1/2
-    pub const NEG_NORMAL_EPSILON: Self = Self {
-        real: <$f>::MIN,
-        imaginary: 0,
-        exponent: ((0isize.wrapping_sub(((core::mem::size_of::<$f>() * 8) as isize) as isize)) as $e) ^ <$e>::MIN,
-    };
+    pub const NEG_NORMAL_EPSILON: Self = at_binade!(
+        $e,
+        -((core::mem::size_of::<$f>() * 8) as i128),
+        |exponent| Self { real: <$f>::MIN, imaginary: 0, exponent },
+        // Negative vanished: two sign bits then their complement (110…) under the ambiguous exponent.
+        Self { real: -1 << (core::mem::size_of::<$f>() * 8 - 2), imaginary: 0, exponent: 0 }
+    );
     /// The maximum value that maintains integer contiguity with its neighboring values. This is one less than MAX_FRACTION to ensure the value connects to both its predecessor and successor in the representable sequence (a+1!=a).
     pub const MAX_CONTIGUOUS: Self = Self {
         real: <$f>::MAX.wrapping_sub(1),
@@ -205,43 +250,7 @@ macro_rules! impl_circle_constants {
     pub const SQRT_TWO: Self = Self { real: (0xB504F333F9DE6484597D89B3754ABE9Fu128 >> (129isize.wrapping_sub(((core::mem::size_of::<$f>() * 8) as isize)))) as $f, imaginary: 0, exponent: <$e>::MIN };
 }
 
-        impl CircleConstants for Circle<$f, $e> {
-            const MAX: Self = Self::MAX;
-            const MIN: Self = Self::MIN;
-            const MIN_POS: Self = Self::MIN_POS;
-            const MAX_NEG: Self = Self::MAX_NEG;
-            const POS_NORMAL_EPSILON: Self = Self::POS_NORMAL_EPSILON;
-            const NEG_NORMAL_EPSILON: Self = Self::NEG_NORMAL_EPSILON;
-            const MAX_CONTIGUOUS: Self = Self::MAX_CONTIGUOUS;
-            const MIN_CONTIGUOUS: Self = Self::MIN_CONTIGUOUS;
-            const ZERO: Self = Self::ZERO;
-            const INFINITY: Self = Self::INFINITY;
-            const ONE: Self = Self::ONE;
-            const NEG_ONE: Self = Self::NEG_ONE;
-            const EFFECTIVELY_POS_ONE: Self = Self::EFFECTIVELY_POS_ONE;
-            const EFFECTIVELY_NEG_ONE: Self = Self::EFFECTIVELY_NEG_ONE;
-            const TWO: Self = Self::TWO;
-            const HALF: Self = Self::HALF;
-            const POS_I: Self = Self::POS_I;
-            const NEG_I: Self = Self::NEG_I;
-            const PI: Self = Self::PI;
-            const NEG_PI: Self = Self::NEG_PI;
-            const TAU: Self = Self::TAU;
-            const NEG_TAU: Self = Self::NEG_TAU;
-            const TWO_PI: Self = Self::TWO_PI;
-            const PI_OVER_TWO: Self = Self::PI_OVER_TWO;
-            const NEG_PI_OVER_TWO: Self = Self::NEG_PI_OVER_TWO;
-            const PI_OVER_THREE: Self = Self::PI_OVER_THREE;
-            const PI_OVER_FOUR: Self = Self::PI_OVER_FOUR;
-            const PI_OVER_SIX: Self = Self::PI_OVER_SIX;
-            const PI_OVER_EIGHT: Self = Self::PI_OVER_EIGHT;
-            const ONE_OVER_PI: Self = Self::ONE_OVER_PI;
-            const TWO_OVER_PI: Self = Self::TWO_OVER_PI;
-            const E: Self = Self::E;
-            const LN_TWO: Self = Self::LN_TWO;
-            const LB_E: Self = Self::LB_E;
-            const SQRT_TWO: Self = Self::SQRT_TWO;
-        }
+        forward_circle_constants!($f, $e);
     )*
 }
 }

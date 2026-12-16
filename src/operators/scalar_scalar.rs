@@ -2,65 +2,12 @@ use crate::core::integer::*;
 use crate::{operators::*, Scalar, ScalarConstants};
 use core::cmp::Ordering;
 use core::ops::*;
-use i256::I256;
-use num_traits::{AsPrimitive, WrappingAdd, WrappingMul, WrappingNeg, WrappingSub};
 macro_rules! impl_scalar_op {
     ($trait:ident, $method:ident, $scalar_method:ident) => {
         // &Scalar op Scalar
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<Scalar<F, E>> for &Scalar<F, E>
+        impl<F: Integer, E: Integer> $trait<Scalar<F, E>> for &Scalar<F, E>
         where
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Scalar<F, E>;
             fn $method(self, rhs: Scalar<F, E>) -> Self::Output {
@@ -69,60 +16,9 @@ macro_rules! impl_scalar_op {
         }
 
         // &mut Scalar op Scalar
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<Scalar<F, E>> for &mut Scalar<F, E>
+        impl<F: Integer, E: Integer> $trait<Scalar<F, E>> for &mut Scalar<F, E>
         where
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Scalar<F, E>;
             fn $method(self, rhs: Scalar<F, E>) -> Self::Output {
@@ -130,60 +26,9 @@ macro_rules! impl_scalar_op {
             }
         }
         // &Scalar op &Scalar
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait for &Scalar<F, E>
+        impl<F: Integer, E: Integer> $trait for &Scalar<F, E>
         where
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Scalar<F, E>;
             fn $method(self, rhs: Self) -> Self::Output {
@@ -192,60 +37,9 @@ macro_rules! impl_scalar_op {
         }
 
         // &Scalar op &mut Scalar
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<&mut Scalar<F, E>> for &Scalar<F, E>
+        impl<F: Integer, E: Integer> $trait<&mut Scalar<F, E>> for &Scalar<F, E>
         where
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Scalar<F, E>;
             fn $method(self, rhs: &mut Scalar<F, E>) -> Self::Output {
@@ -254,60 +48,9 @@ macro_rules! impl_scalar_op {
         }
 
         // &mut Scalar op &Scalar
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<&Scalar<F, E>> for &mut Scalar<F, E>
+        impl<F: Integer, E: Integer> $trait<&Scalar<F, E>> for &mut Scalar<F, E>
         where
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Scalar<F, E>;
             fn $method(self, rhs: &Scalar<F, E>) -> Self::Output {
@@ -316,60 +59,9 @@ macro_rules! impl_scalar_op {
         }
 
         // &mut Scalar op &mut Scalar
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait for &mut Scalar<F, E>
+        impl<F: Integer, E: Integer> $trait for &mut Scalar<F, E>
         where
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Scalar<F, E>;
             fn $method(self, rhs: Self) -> Self::Output {
@@ -378,60 +70,9 @@ macro_rules! impl_scalar_op {
         }
 
         // Scalar op &Scalar
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<&Scalar<F, E>> for Scalar<F, E>
+        impl<F: Integer, E: Integer> $trait<&Scalar<F, E>> for Scalar<F, E>
         where
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Scalar<F, E>;
             fn $method(self, rhs: &Scalar<F, E>) -> Self::Output {
@@ -440,60 +81,9 @@ macro_rules! impl_scalar_op {
         }
 
         // Scalar op &mut Scalar
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<&mut Scalar<F, E>> for Scalar<F, E>
+        impl<F: Integer, E: Integer> $trait<&mut Scalar<F, E>> for Scalar<F, E>
         where
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Scalar<F, E>;
             fn $method(self, rhs: &mut Scalar<F, E>) -> Self::Output {
@@ -502,60 +92,9 @@ macro_rules! impl_scalar_op {
         }
 
         // Scalar op Scalar
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait for Scalar<F, E>
+        impl<F: Integer, E: Integer> $trait for Scalar<F, E>
         where
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Scalar<F, E>;
             fn $method(self, rhs: Self) -> Self::Output {
@@ -574,60 +113,9 @@ impl_scalar_op!(Rem, rem, scalar_modulus_scalar);
 macro_rules! impl_scalar_assign_op {
     ($trait:ident, $method:ident, $scalar_method:ident) => {
         // Scalar op= &Scalar
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<&Scalar<F, E>> for Scalar<F, E>
+        impl<F: Integer, E: Integer> $trait<&Scalar<F, E>> for Scalar<F, E>
         where
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             fn $method(&mut self, rhs: &Scalar<F, E>) {
                 *self = self.$scalar_method(rhs);
@@ -635,60 +123,9 @@ macro_rules! impl_scalar_assign_op {
         }
 
         // Scalar op= &mut Scalar
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<&mut Scalar<F, E>> for Scalar<F, E>
+        impl<F: Integer, E: Integer> $trait<&mut Scalar<F, E>> for Scalar<F, E>
         where
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             fn $method(&mut self, rhs: &mut Scalar<F, E>) {
                 *self = self.$scalar_method(rhs);
@@ -696,60 +133,9 @@ macro_rules! impl_scalar_assign_op {
         }
 
         // Scalar op= Scalar
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<Scalar<F, E>> for Scalar<F, E>
+        impl<F: Integer, E: Integer> $trait<Scalar<F, E>> for Scalar<F, E>
         where
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             fn $method(&mut self, rhs: Scalar<F, E>) {
                 *self = self.$scalar_method(&rhs);
@@ -767,60 +153,9 @@ macro_rules! impl_scalar_math_op {
     ($trait:ident, $method:ident, $scalar_method:ident) => {
         // Scalar op Scalar
         #[allow(private_bounds)]
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<Scalar<F, E>> for Scalar<F, E>
+        impl<F: Integer, E: Integer> $trait<Scalar<F, E>> for Scalar<F, E>
         where
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Scalar<F, E>;
             fn $method(&self, scalar: Scalar<F, E>) -> Self::Output {
@@ -830,60 +165,9 @@ macro_rules! impl_scalar_math_op {
 
         // Scalar op &Scalar
         #[allow(private_bounds)]
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<&Scalar<F, E>> for Scalar<F, E>
+        impl<F: Integer, E: Integer> $trait<&Scalar<F, E>> for Scalar<F, E>
         where
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Scalar<F, E>;
             fn $method(&self, scalar: &Scalar<F, E>) -> Self::Output {
@@ -893,60 +177,9 @@ macro_rules! impl_scalar_math_op {
 
         // Scalar op &mut Scalar
         #[allow(private_bounds)]
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<&mut Scalar<F, E>> for Scalar<F, E>
+        impl<F: Integer, E: Integer> $trait<&mut Scalar<F, E>> for Scalar<F, E>
         where
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Scalar<F, E>;
             fn $method(&self, scalar: &mut Scalar<F, E>) -> Self::Output {
@@ -956,60 +189,9 @@ macro_rules! impl_scalar_math_op {
 
         // &Scalar op Scalar
         #[allow(private_bounds)]
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<Scalar<F, E>> for &Scalar<F, E>
+        impl<F: Integer, E: Integer> $trait<Scalar<F, E>> for &Scalar<F, E>
         where
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Scalar<F, E>;
             fn $method(&self, scalar: Scalar<F, E>) -> Self::Output {
@@ -1019,60 +201,9 @@ macro_rules! impl_scalar_math_op {
 
         // &Scalar op &Scalar
         #[allow(private_bounds)]
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<&Scalar<F, E>> for &Scalar<F, E>
+        impl<F: Integer, E: Integer> $trait<&Scalar<F, E>> for &Scalar<F, E>
         where
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Scalar<F, E>;
             fn $method(&self, scalar: &Scalar<F, E>) -> Self::Output {
@@ -1082,60 +213,9 @@ macro_rules! impl_scalar_math_op {
 
         // &Scalar op &mut Scalar
         #[allow(private_bounds)]
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<&mut Scalar<F, E>> for &Scalar<F, E>
+        impl<F: Integer, E: Integer> $trait<&mut Scalar<F, E>> for &Scalar<F, E>
         where
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Scalar<F, E>;
             fn $method(&self, scalar: &mut Scalar<F, E>) -> Self::Output {
@@ -1145,60 +225,9 @@ macro_rules! impl_scalar_math_op {
 
         // &mut Scalar op Scalar
         #[allow(private_bounds)]
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<Scalar<F, E>> for &mut Scalar<F, E>
+        impl<F: Integer, E: Integer> $trait<Scalar<F, E>> for &mut Scalar<F, E>
         where
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Scalar<F, E>;
             fn $method(&self, scalar: Scalar<F, E>) -> Self::Output {
@@ -1208,60 +237,9 @@ macro_rules! impl_scalar_math_op {
 
         // &mut Scalar op &Scalar
         #[allow(private_bounds)]
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<&Scalar<F, E>> for &mut Scalar<F, E>
+        impl<F: Integer, E: Integer> $trait<&Scalar<F, E>> for &mut Scalar<F, E>
         where
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Scalar<F, E>;
             fn $method(&self, scalar: &Scalar<F, E>) -> Self::Output {
@@ -1271,60 +249,9 @@ macro_rules! impl_scalar_math_op {
 
         // &mut Scalar op &mut Scalar
         #[allow(private_bounds)]
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<&mut Scalar<F, E>> for &mut Scalar<F, E>
+        impl<F: Integer, E: Integer> $trait<&mut Scalar<F, E>> for &mut Scalar<F, E>
         where
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Scalar<F, E>;
             fn $method(&self, scalar: &mut Scalar<F, E>) -> Self::Output {
@@ -1340,60 +267,9 @@ impl_scalar_math_op!(Logarithm, log, scalar_logarithm_scalar);
 macro_rules! impl_scalar_bitwise_op {
     ($trait:ident, $method:ident, $scalar_method:ident) => {
         // &Scalar op &Scalar
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait for &Scalar<F, E>
+        impl<F: Integer, E: Integer> $trait for &Scalar<F, E>
         where
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Scalar<F, E>;
             fn $method(self, rhs: Self) -> Self::Output {
@@ -1402,60 +278,9 @@ macro_rules! impl_scalar_bitwise_op {
         }
 
         // &Scalar op &mut Scalar
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<&mut Scalar<F, E>> for &Scalar<F, E>
+        impl<F: Integer, E: Integer> $trait<&mut Scalar<F, E>> for &Scalar<F, E>
         where
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Scalar<F, E>;
             fn $method(self, rhs: &mut Scalar<F, E>) -> Self::Output {
@@ -1464,60 +289,9 @@ macro_rules! impl_scalar_bitwise_op {
         }
 
         // &mut Scalar op &Scalar
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<&Scalar<F, E>> for &mut Scalar<F, E>
+        impl<F: Integer, E: Integer> $trait<&Scalar<F, E>> for &mut Scalar<F, E>
         where
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Scalar<F, E>;
             fn $method(self, rhs: &Scalar<F, E>) -> Self::Output {
@@ -1526,60 +300,9 @@ macro_rules! impl_scalar_bitwise_op {
         }
 
         // &mut Scalar op &mut Scalar
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait for &mut Scalar<F, E>
+        impl<F: Integer, E: Integer> $trait for &mut Scalar<F, E>
         where
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Scalar<F, E>;
             fn $method(self, rhs: Self) -> Self::Output {
@@ -1588,60 +311,9 @@ macro_rules! impl_scalar_bitwise_op {
         }
 
         // Scalar op &Scalar
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<&Scalar<F, E>> for Scalar<F, E>
+        impl<F: Integer, E: Integer> $trait<&Scalar<F, E>> for Scalar<F, E>
         where
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Scalar<F, E>;
             fn $method(self, rhs: &Scalar<F, E>) -> Self::Output {
@@ -1650,60 +322,9 @@ macro_rules! impl_scalar_bitwise_op {
         }
 
         // Scalar op &mut Scalar
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<&mut Scalar<F, E>> for Scalar<F, E>
+        impl<F: Integer, E: Integer> $trait<&mut Scalar<F, E>> for Scalar<F, E>
         where
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Scalar<F, E>;
             fn $method(self, rhs: &mut Scalar<F, E>) -> Self::Output {
@@ -1711,60 +332,9 @@ macro_rules! impl_scalar_bitwise_op {
             }
         }
         // &Scalar op Scalar
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<Scalar<F, E>> for &Scalar<F, E>
+        impl<F: Integer, E: Integer> $trait<Scalar<F, E>> for &Scalar<F, E>
         where
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Scalar<F, E>;
             fn $method(self, rhs: Scalar<F, E>) -> Self::Output {
@@ -1773,60 +343,9 @@ macro_rules! impl_scalar_bitwise_op {
         }
 
         // &mut Scalar op Scalar
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<Scalar<F, E>> for &mut Scalar<F, E>
+        impl<F: Integer, E: Integer> $trait<Scalar<F, E>> for &mut Scalar<F, E>
         where
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Scalar<F, E>;
             fn $method(self, rhs: Scalar<F, E>) -> Self::Output {
@@ -1834,60 +353,9 @@ macro_rules! impl_scalar_bitwise_op {
             }
         }
         // Scalar op Scalar
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait for Scalar<F, E>
+        impl<F: Integer, E: Integer> $trait for Scalar<F, E>
         where
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             type Output = Scalar<F, E>;
             fn $method(self, rhs: Self) -> Self::Output {
@@ -1903,60 +371,9 @@ impl_scalar_bitwise_op!(BitXor, bitxor, aligned_xor);
 macro_rules! impl_scalar_bitwise_assign_op {
     ($trait:ident, $method:ident, $scalar_method:ident) => {
         // Scalar op= &Scalar
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<&Scalar<F, E>> for Scalar<F, E>
+        impl<F: Integer, E: Integer> $trait<&Scalar<F, E>> for Scalar<F, E>
         where
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             fn $method(&mut self, rhs: &Scalar<F, E>) {
                 *self = self.$scalar_method(rhs);
@@ -1964,60 +381,9 @@ macro_rules! impl_scalar_bitwise_assign_op {
         }
 
         // Scalar op= &mut Scalar
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<&mut Scalar<F, E>> for Scalar<F, E>
+        impl<F: Integer, E: Integer> $trait<&mut Scalar<F, E>> for Scalar<F, E>
         where
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             fn $method(&mut self, rhs: &mut Scalar<F, E>) {
                 *self = self.$scalar_method(rhs);
@@ -2025,60 +391,9 @@ macro_rules! impl_scalar_bitwise_assign_op {
         }
 
         // Scalar op= Scalar
-        impl<
-                F: Integer
-                    + FullInt
-                    + Shl<isize, Output = F>
-                    + Shr<isize, Output = F>
-                    + Shl<F, Output = F>
-                    + Shr<F, Output = F>
-                    + Shl<E, Output = F>
-                    + Shr<E, Output = F>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-                E: Integer
-                    + FullInt
-                    + Shl<isize, Output = E>
-                    + Shr<isize, Output = E>
-                    + Shl<E, Output = E>
-                    + Shr<E, Output = E>
-                    + Shl<F, Output = E>
-                    + Shr<F, Output = E>
-                    + WrappingNeg
-                    + WrappingAdd
-                    + WrappingMul
-                    + WrappingSub,
-            > $trait<Scalar<F, E>> for Scalar<F, E>
+        impl<F: Integer, E: Integer> $trait<Scalar<F, E>> for Scalar<F, E>
         where
             Scalar<F, E>: ScalarConstants,
-            u8: AsPrimitive<F>,
-            u16: AsPrimitive<F>,
-            u32: AsPrimitive<F>,
-            u64: AsPrimitive<F>,
-            u128: AsPrimitive<F>,
-            usize: AsPrimitive<F>,
-            i8: AsPrimitive<F>,
-            i16: AsPrimitive<F>,
-            i32: AsPrimitive<F>,
-            i64: AsPrimitive<F>,
-            i128: AsPrimitive<F>,
-            isize: AsPrimitive<F>,
-            I256: From<F>,
-            u8: AsPrimitive<E>,
-            u16: AsPrimitive<E>,
-            u32: AsPrimitive<E>,
-            u64: AsPrimitive<E>,
-            u128: AsPrimitive<E>,
-            usize: AsPrimitive<E>,
-            i8: AsPrimitive<E>,
-            i16: AsPrimitive<E>,
-            i32: AsPrimitive<E>,
-            i64: AsPrimitive<E>,
-            i128: AsPrimitive<E>,
-            isize: AsPrimitive<E>,
-            I256: From<E>,
         {
             fn $method(&mut self, rhs: Scalar<F, E>) {
                 *self = self.$scalar_method(&rhs);
@@ -2091,60 +406,9 @@ macro_rules! impl_scalar_bitwise_assign_op {
 impl_scalar_bitwise_assign_op!(BitAndAssign, bitand_assign, aligned_and);
 impl_scalar_bitwise_assign_op!(BitOrAssign, bitor_assign, aligned_or);
 impl_scalar_bitwise_assign_op!(BitXorAssign, bitxor_assign, aligned_xor);
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > PartialEq for Scalar<F, E>
+impl<F: Integer, E: Integer> PartialEq for Scalar<F, E>
 where
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     fn eq(&self, other: &Self) -> bool {
         matches!(self.compare(other), Some(Ordering::Equal))
@@ -2152,120 +416,18 @@ where
 }
 
 // PartialEq implementation for different reference combinations
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > PartialEq<&Scalar<F, E>> for Scalar<F, E>
+impl<F: Integer, E: Integer> PartialEq<&Scalar<F, E>> for Scalar<F, E>
 where
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     fn eq(&self, other: &&Self) -> bool {
         matches!(self.compare(*other), Some(Ordering::Equal))
     }
 }
 
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > PartialEq<Scalar<F, E>> for &Scalar<F, E>
+impl<F: Integer, E: Integer> PartialEq<Scalar<F, E>> for &Scalar<F, E>
 where
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     fn eq(&self, other: &Scalar<F, E>) -> bool {
         matches!(self.compare(other), Some(Ordering::Equal))
@@ -2273,120 +435,18 @@ where
 }
 
 // PartialOrd implementation
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > PartialOrd for Scalar<F, E>
+impl<F: Integer, E: Integer> PartialOrd for Scalar<F, E>
 where
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
         self.compare(other)
     }
 }
 // Scalar == &mut Scalar
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > PartialEq<&mut Scalar<F, E>> for Scalar<F, E>
+impl<F: Integer, E: Integer> PartialEq<&mut Scalar<F, E>> for Scalar<F, E>
 where
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     fn eq(&self, other: &&mut Self) -> bool {
         matches!(self.compare(*other), Some(core::cmp::Ordering::Equal))
@@ -2394,120 +454,18 @@ where
 }
 
 // &mut Scalar == Scalar
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > PartialEq<Scalar<F, E>> for &mut Scalar<F, E>
+impl<F: Integer, E: Integer> PartialEq<Scalar<F, E>> for &mut Scalar<F, E>
 where
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     fn eq(&self, other: &Scalar<F, E>) -> bool {
         matches!((*self).compare(other), Some(core::cmp::Ordering::Equal))
     }
 }
 // Value vs reference
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > PartialOrd<&Scalar<F, E>> for Scalar<F, E>
+impl<F: Integer, E: Integer> PartialOrd<&Scalar<F, E>> for Scalar<F, E>
 where
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     fn partial_cmp(&self, other: &&Scalar<F, E>) -> Option<core::cmp::Ordering> {
         self.compare(*other)
@@ -2515,60 +473,9 @@ where
 }
 
 // Reference vs value
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > PartialOrd<Scalar<F, E>> for &Scalar<F, E>
+impl<F: Integer, E: Integer> PartialOrd<Scalar<F, E>> for &Scalar<F, E>
 where
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     fn partial_cmp(&self, other: &Scalar<F, E>) -> Option<core::cmp::Ordering> {
         (*self).compare(other)
@@ -2576,120 +483,18 @@ where
 }
 
 // With mutable references (these are likely to be needed)
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > PartialOrd<&mut Scalar<F, E>> for Scalar<F, E>
+impl<F: Integer, E: Integer> PartialOrd<&mut Scalar<F, E>> for Scalar<F, E>
 where
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     fn partial_cmp(&self, other: &&mut Scalar<F, E>) -> Option<core::cmp::Ordering> {
         self.compare(*other)
     }
 }
 
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > PartialOrd<Scalar<F, E>> for &mut Scalar<F, E>
+impl<F: Integer, E: Integer> PartialOrd<Scalar<F, E>> for &mut Scalar<F, E>
 where
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     fn partial_cmp(&self, other: &Scalar<F, E>) -> Option<core::cmp::Ordering> {
         (*self).compare(other)

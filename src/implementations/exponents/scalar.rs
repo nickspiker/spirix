@@ -3,65 +3,12 @@ use crate::core::integer::*;
 use crate::core::undefined::*;
 use crate::lut::SQRT_LUT;
 use crate::{Integer, Scalar, ScalarConstants};
-use core::ops::*;
-use i256::I256;
-use num_traits::{AsPrimitive, WrappingAdd, WrappingMul, WrappingNeg, WrappingSub};
+use crate::core::integer::Cast;
 
 #[allow(private_bounds)]
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Scalar<F, E>
+impl<F: Integer, E: Integer> Scalar<F, E>
 where
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     /// Squares this Scalar. Specialized for a² to avoid the double abnormal check, double inflate, sign comparison, and leading_ones branch of multiply(a, a). Result is always positive, so leading_zeros is the only normalization needed.
     pub fn square(&self) -> Self {
@@ -279,47 +226,36 @@ where
                 let _ = odd;
                 (root as u64 as i64).as_()
             }
-            128 => {
-                let s: i128 = self.fraction.as_();
-                let eff: I256 = s.inflate(true);
-                let shift: usize = 127 + odd;
-                let zero = I256::from(0i128);
-                let one = I256::from(1i128);
-                let three = I256::from(3i128);
+            _ => {
+                // Every fraction of 128 bits or more: the same restoring root as the arms above, run in the rung's own double-width workspace. `rem` stays under 2^(FRAC + 2) and `root` under 2^(FRAC + 1), both far below the workspace's sign bit, so its signed ordering is their unsigned ordering.
+                let fraction_bits = Self::fraction_bits() as usize;
+                let eff = self.fraction.inflate(true);
+                let shift: usize = fraction_bits - 1 + odd;
+                let zero = F::zero().sign_extend();
+                let one = F::one().sign_extend();
+                let three = one.w_or(one.w_shl(1));
                 let mut rem = zero;
                 let mut root = zero;
-                for i in (0..=128).rev() {
+                for i in (0..=fraction_bits).rev() {
                     let bit_lo = i << 1;
                     let pair = if bit_lo >= shift {
-                        (eff >> bit_lo.wrapping_sub(shift)) & three
+                        eff.w_shr_logical((bit_lo - shift) as isize).w_and(three)
                     } else if (bit_lo | 1) >= shift {
-                        ((eff >> (bit_lo | 1).wrapping_sub(shift)) & one) << 1usize
+                        eff.w_shr_logical(((bit_lo | 1) - shift) as isize).w_and(one).w_shl(1)
                     } else {
                         zero
                     };
-                    rem = (rem << 2usize) | pair;
-                    let trial = (root << 2usize) | one;
+                    rem = rem.w_shl(2).w_or(pair);
+                    let trial = root.w_shl(2).w_or(one);
                     if rem >= trial {
-                        rem = rem.wrapping_sub(trial);
-                        root = (root << 1usize) | one;
+                        rem = rem.w_sub(trial);
+                        root = root.w_shl(1).w_or(one);
                     } else {
-                        root = root << 1usize;
+                        root = root.w_shl(1);
                     }
                 }
-                // v0.1 ruler: shift = (FRAC-1)+odd absorbs the odd-bit, root already at FRAC-bit scale — no halving (matches the 8/16/32/64-bit branches above; the previous `if odd != 0 { root >>= 1 }` was a stale half-bit correction from the old ruler that produced negative N0 fractions for sqrts in the odd-binade tail). Extract low 128 bits of I256 via byte reassembly.
-                let bytes = root.to_le_bytes();
-                let r_low = i128::from_le_bytes([
-                    bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7],
-                    bytes[8], bytes[9], bytes[10], bytes[11], bytes[12], bytes[13], bytes[14],
-                    bytes[15],
-                ]);
-                r_low.as_()
-            }
-            _ => {
-                return Self {
-                    fraction: GENERAL.prefix.sa(),
-                    exponent: Self::ambiguous_exponent(),
-                };
+                // v0.1 ruler: shift = (FRAC-1)+odd absorbs the odd-bit, root already at FRAC-bit scale, no halving (as in the arms above).
+                root.deflate()
             }
         };
 
@@ -428,35 +364,23 @@ where
         let mut x = *self;
         x.exponent = Self::binade_origin();
 
-        // Build fractional bits directly into u128 — each iteration is ~1 OR + 1 shift. Bit (FRAC-1) = 0.5 contribution, bit (FRAC-2) = 0.25, etc.
-        let mut raw_frac: u128 = 0;
-        let mut rotor: u128 = 1u128 << (Self::fraction_bits().wrapping_sub(1) as u32);
-        while rotor != 0 {
+        // Build fractional bits directly into an integer of the fraction's own width, top bit first — each iteration is ~1 OR + 1 shift. Bit (FRAC-1) = 0.5 contribution, bit (FRAC-2) = 0.25, etc.
+        let mut raw_frac: F = F::zero();
+        for bit in (0..Self::fraction_bits() as usize).rev() {
             x = x.square();
             // x in [2, 4) after squaring means it left the +1.0 binade upward — unsigned cycle position > binade_origin position.
             if x.exponent.into_unsigned() > Self::binade_origin().into_unsigned() {
-                raw_frac |= rotor;
+                raw_frac = raw_frac | (F::one() << bit);
                 x.exponent = x.exponent.wrapping_sub(&E::one());
             }
-            rotor >>= 1;
         }
 
         // Convert raw_frac (FRAC-bit fractional fixed-point) to a normalized Scalar. raw_frac has meaningful bits in positions 0..FRAC-1. Normalize by shifting the highest set bit up to position FRAC-1; the shift amount becomes -exponent.
-        let fractional = if raw_frac == 0 {
+        let fractional = if raw_frac.is_zero() {
             Self::ZERO
         } else {
-            let frac_bits = Self::fraction_bits();
-            // leading_zeros in the FRAC-bit view of raw_frac (raw_frac fits in FRAC bits)
-            let lz = (raw_frac.leading_zeros() as isize).wrapping_sub(128 - frac_bits);
-            let normalized_u = raw_frac << lz;
-            let stored: F = match frac_bits {
-                8 => (normalized_u as u8 as i8).as_(),
-                16 => (normalized_u as u16 as i16).as_(),
-                32 => (normalized_u as u32 as i32).as_(),
-                64 => (normalized_u as u64 as i64).as_(),
-                128 => (normalized_u as i128).as_(),
-                _ => unreachable!(),
-            };
+            let lz = raw_frac.leading_zeros() as isize;
+            let stored: F = raw_frac << lz;
             // raw_frac has bit (FRAC-1) = 0.5 contribution; the logical exponent for this Scalar is -lz - 1. Convert that logical k to AMBIG=0 stored form via ^ binade_origin.
             let logical_exp_e: E = (0isize).wrapping_sub(lz).wrapping_sub(1).as_();
             Self {

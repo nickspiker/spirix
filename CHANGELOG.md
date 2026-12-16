@@ -4,6 +4,25 @@ All notable changes to Spirix are documented here.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-15
+
+### Added
+- Fractions past `i128`: rungs `F8` (256 bits), `F9`, `FA`, `FB` and `FC` (4096 bits), each with exponent widths `E4`–`E7`, as `ScalarF8E4`…`ScalarFCE7` and `CircleF8E4`…`CircleFCE7`. They do not pair with `E3`: an exponent has to be able to count its own fraction's bits, and 256 does not fit an `i8`. A fraction is a fixed array of 64-bit limbs in two's complement (`Int<L>`, with `F8`…`FC` as its aliases): `Copy`, no allocation, `no_std`. Every operator, function, class, conversion and constant of the primitive rungs is there, and results floor at the type's width, so an operation done one rung up and narrowed gives the same bits (tests/wide_rungs.rs holds each rung to the one above).
+- Constants for those rungs are computed to 4096 bits by `tools/gen_constants` (MPFR, not part of the published crate) and checked in as `src/constants/wide_table.rs`.
+- `core::limbs`: the limb kernel the wide rungs run on (add, subtract, shifts, compare, schoolbook multiply, Knuth division), over plain `[u64]` slices.
+
+### Fixed
+- Scalar `+` and `-` dropped the smaller operand outright once the exponents were FRAC − 1 or more apart, so `ONE - POS_NORMAL_EPSILON` was `ONE`, and so was `ONE` minus anything smaller. The sum is now the floored exact sum at every gap, as it already was below that one: a positive operand past the last place leaves the larger one as it is, and a negative one takes it to the value just below. `ONE + POS_NORMAL_EPSILON` is `ONE`; `ONE - POS_NORMAL_EPSILON` is the value below `ONE`. An operation done one rung up and narrowed now gives the same bits for every pair of operands, not only close ones. The AVX2 subtract kernel sends lanes that far apart to the scalar operator.
+- Circle `+` and `-` (and the Circle-with-Scalar mixes) dropped the smaller operand once the exponents were FRAC or more apart. Each component is now floored at every gap, as Scalar sums are, and a Circle sum done one rung up and narrowed gives the same bits.
+- The Scalar-with-Circle sums (`circle + scalar`, `scalar + circle`, `circle - scalar`, `scalar - circle`) rounded the Scalar to a Circle component's width before adding, losing its last bit: about one result in eight was a last-place unit off the floor of the exact sum (more after cancellation), and `circle - scalar` could land above it. The sum is now formed in half the Circle's unit, with every bit of the Scalar, and floored once.
+- `ScalarF7E3::POS_NORMAL_EPSILON` and `NEG_NORMAL_EPSILON`, and `CircleF7E3::NEG_NORMAL_EPSILON`, sit one binade below where an 8-bit exponent stops, and their exponents wrapped: the positive one read as exploded and the negative one as a normal number near -2^127. They are now the vanished value of their sign. `F7E3` is the one pairing whose fraction is as wide as its exponent's range; tests/narrow_exponent.rs holds each of its operations to the same operation at `E6`.
+- Scalar and Circle `+`, `-`, `%`, the bitwise operators and `Circle::from((Scalar, Scalar))` carry counts measured in fraction bits (an exponent gap, a normalization shift) as a count or in the exponent's double width, where before they went thru the exponent type. No result changes on an existing pairing.
+
+### Changed
+- **Breaking:** `Integer` no longer has num-traits supertraits. It is a Spirix-owned trait (with `FullInt` and `Cast` beside it) that the five primitive fraction types and `Int<L>` implement. Generic code over `Scalar<F, E>` writes `F: Integer, E: Integer` and nothing else; the long `AsPrimitive` where-clauses are gone from every impl. Code that named concrete types (`ScalarF5E3`, …) is unaffected.
+- The 256-bit intermediate behind `F7` is the in-crate `Int<4>`; the `i256` dependency is removed.
+- `sqrt` and `ln` at `F7` now run on the same generic path as every other rung.
+
 ## [0.1.4] - 2026-12-08
 
 ### Fixed

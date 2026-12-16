@@ -1,65 +1,12 @@
+use crate::core::integer::Cast;
 use crate::core::integer::*;
 use crate::core::undefined::*;
 use crate::{Circle, CircleConstants, Integer, Scalar, ScalarConstants};
-use core::ops::*;
-use i256::I256;
-use num_traits::{AsPrimitive, WrappingAdd, WrappingMul, WrappingNeg, WrappingSub};
 #[allow(private_bounds)]
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingMul
-            + WrappingSub,
-    > Circle<F, E>
+impl<F: Integer, E: Integer> Circle<F, E>
 where
     Circle<F, E>: CircleConstants,
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     /// Adds a Scalar to this Circle
     ///
@@ -110,7 +57,7 @@ where
     /// ```
     pub(crate) fn circle_add_scalar(&self, scalar: &Scalar<F, E>) -> Self {
         if self.is_normal() && scalar.is_normal() {
-            // AMBIG=0 native unified pipeline. Scalar's N0 fraction → N1 via (s >> 1) ^ F::MIN before sign_extend; Scalar contributes 0 to the imaginary side.
+            // AMBIG=0 native unified pipeline. The Scalar contributes 0 to the imaginary side.
             let self_is_big = self.exponent.into_unsigned() > scalar.exponent.into_unsigned();
             let (big_exp, small_exp) = if self_is_big {
                 (self.exponent, scalar.exponent)
@@ -118,38 +65,31 @@ where
                 (scalar.exponent, self.exponent)
             };
             let exp_diff = big_exp.wrapping_sub(&small_exp);
-            let frac_bits_e: E = Self::fraction_bits().as_();
-            if exp_diff.into_unsigned() >= frac_bits_e.into_unsigned() {
-                return if self_is_big {
-                    *self
-                } else {
-                    Circle {
-                        real: (scalar.fraction >> 1isize) ^ F::min_value(),
-                        imaginary: F::zero(),
-                        exponent: scalar.exponent,
-                    }
-                };
-            }
-
-            let shift: isize = exp_diff.saturate();
-            let scalar_n1 = (scalar.fraction >> 1isize) ^ F::min_value();
+            // The gap as a count, not as an E: a fraction's width need not fit the exponent type (256 bits against an i8), and the wrapped difference read signed turns negative past E::MAX.
+            let shift: isize = exp_diff.into_unsigned().saturate();
+            // The sum is formed in half the Circle's unit. A Scalar keeps one more bit than a Circle component does (its sign is implicit, a component's is stored), so the Scalar enters with every bit it has and the Circle's components are doubled to meet it; nothing is rounded before the sum exists.
+            //
+            // Alignment in the double-width workspace: in half-units either operand reaches 2^FRAC, which leaves FRAC - 2 bits of headroom, so the big operand is raised by the gap up to that, and past that the small one comes down the rest of the way. Coming down is an arithmetic shift, a floor, and a floor added to an integer is the floor of the sum: each component is the floored exact sum at every gap.
+            let headroom = Self::fraction_bits().wrapping_sub(2);
+            let raise = if shift < headroom { shift } else { headroom };
+            let lower = shift.wrapping_sub(raise);
             let (big_r, big_i, small_r, small_i) = if self_is_big {
                 (
-                    self.real.sign_extend().w_shl(shift),
-                    self.imaginary.sign_extend().w_shl(shift),
-                    scalar_n1.sign_extend(),
+                    self.real.sign_extend().w_shl(1).w_shl(raise),
+                    self.imaginary.sign_extend().w_shl(1).w_shl(raise),
+                    scalar.fraction.inflate(true),
                     F::zero().sign_extend(),
                 )
             } else {
                 (
-                    scalar_n1.sign_extend().w_shl(shift),
+                    scalar.fraction.inflate(true).w_shl(raise),
                     F::zero().sign_extend(),
-                    self.real.sign_extend(),
-                    self.imaginary.sign_extend(),
+                    self.real.sign_extend().w_shl(1),
+                    self.imaginary.sign_extend().w_shl(1),
                 )
             };
-            let result_r = big_r.w_add(small_r);
-            let result_i = big_i.w_add(small_i);
+            let result_r = big_r.w_add(small_r.w_shr(lower));
+            let result_i = big_i.w_add(small_i.w_shr(lower));
 
             if result_r.w_is_zero() && result_i.w_is_zero() {
                 return Self::ZERO;
@@ -174,9 +114,10 @@ where
                 result_i.w_shr(shl_amount.wrapping_neg())
             };
             return Circle::circle_sum_settle(
+                // The workspace's unit is half a Circle unit, one position below the raised big operand's.
                 canonical_r.deflate(),
                 canonical_i.deflate(),
-                small_exp,
+                big_exp.cycle_widen().w_sub(raise.wrapping_add(1).as_()),
                 delta,
             );
         }

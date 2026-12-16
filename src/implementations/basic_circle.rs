@@ -1,9 +1,7 @@
 use crate::core::integer::*;
 use crate::core::undefined::*;
 use crate::{Circle, CircleConstants, Integer, Scalar, ScalarConstants};
-use core::ops::{Shl, Shr};
-use i256::I256;
-use num_traits::{AsPrimitive, WrappingAdd, WrappingMul, WrappingNeg, WrappingSub};
+use crate::core::integer::Cast;
 macro_rules! impl_circle_new {
     ($($f:ty, $e:ty);*) => {
         $(
@@ -52,65 +50,34 @@ impl_circle_new! {
     i16, i128;
     i32, i128;
     i64, i128;
-    i128, i128
+    i128, i128;
+    crate::core::int::F8, i16;
+    crate::core::int::F8, i32;
+    crate::core::int::F8, i64;
+    crate::core::int::F8, i128;
+    crate::core::int::F9, i16;
+    crate::core::int::F9, i32;
+    crate::core::int::F9, i64;
+    crate::core::int::F9, i128;
+    crate::core::int::FA, i16;
+    crate::core::int::FA, i32;
+    crate::core::int::FA, i64;
+    crate::core::int::FA, i128;
+    crate::core::int::FB, i16;
+    crate::core::int::FB, i32;
+    crate::core::int::FB, i64;
+    crate::core::int::FB, i128;
+    crate::core::int::FC, i16;
+    crate::core::int::FC, i32;
+    crate::core::int::FC, i64;
+    crate::core::int::FC, i128
 }
 
 #[allow(private_bounds)]
-impl<
-        F: Integer
-            + FullInt
-            + Shl<isize, Output = F>
-            + Shr<isize, Output = F>
-            + Shl<F, Output = F>
-            + Shr<F, Output = F>
-            + Shl<E, Output = F>
-            + Shr<E, Output = F>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingSub
-            + WrappingMul,
-        E: Integer
-            + FullInt
-            + Shl<isize, Output = E>
-            + Shr<isize, Output = E>
-            + Shl<E, Output = E>
-            + Shr<E, Output = E>
-            + Shl<F, Output = E>
-            + Shr<F, Output = E>
-            + WrappingNeg
-            + WrappingAdd
-            + WrappingSub
-            + WrappingMul,
-    > Circle<F, E>
+impl<F: Integer, E: Integer> Circle<F, E>
 where
     Circle<F, E>: CircleConstants,
     Scalar<F, E>: ScalarConstants,
-    u8: AsPrimitive<F>,
-    u16: AsPrimitive<F>,
-    u32: AsPrimitive<F>,
-    u64: AsPrimitive<F>,
-    u128: AsPrimitive<F>,
-    usize: AsPrimitive<F>,
-    i8: AsPrimitive<F>,
-    i16: AsPrimitive<F>,
-    i32: AsPrimitive<F>,
-    i64: AsPrimitive<F>,
-    i128: AsPrimitive<F>,
-    isize: AsPrimitive<F>,
-    I256: From<F>,
-    u8: AsPrimitive<E>,
-    u16: AsPrimitive<E>,
-    u32: AsPrimitive<E>,
-    u64: AsPrimitive<E>,
-    u128: AsPrimitive<E>,
-    usize: AsPrimitive<E>,
-    i8: AsPrimitive<E>,
-    i16: AsPrimitive<E>,
-    i32: AsPrimitive<E>,
-    i64: AsPrimitive<E>,
-    i128: AsPrimitive<E>,
-    isize: AsPrimitive<E>,
-    I256: From<E>,
 {
     /// Translate one Circle stored component into a Scalar.
     ///

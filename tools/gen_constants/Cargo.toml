@@ -1,0 +1,12 @@
+[package]
+name = "gen_constants"
+version = "0.0.0"
+edition = "2021"
+publish = false
+description = "Writes spirix/src/constants/wide_table.rs: the transcendental constants as floored mantissas at the width of the top limb rung"
+
+[dependencies]
+# MPFR thru rug, the same engine basecalc used for the 128-bit constants in src/constants/scalar.rs.
+rug = { version = "1.28.0", default-features = false, features = ["float", "integer"] }
+
+[workspace]

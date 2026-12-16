@@ -138,7 +138,7 @@ fn scalar_binary_total_over_sampled_pairs() {
 
 #[test]
 fn wide_width_total_over_sampled_patterns() {
-    // F7E7 (i128 fraction + i128 exponent) exercises the widest arithmetic paths (I256 wide ops).
+    // F7E7 (i128 fraction + i128 exponent) exercises the widest arithmetic paths (256-bit limb wide ops).
     let mut rng = Lcg(0xFEED_FACE_CAFE_BEEF);
     let wide = |r: &mut Lcg| -> i128 { ((r.next() as i128) << 64) | r.next() as i128 };
     for _ in 0..2_000 {
@@ -162,7 +162,7 @@ fn wide_width_total_over_sampled_patterns() {
         .filter(|&&x| x)
         .count();
         assert!(n == 1, "F7E7 pattern claims {n} classes");
-        // The heavy ops: multiply/divide/add drive the I256 machinery; sqrt/exp the iterative loops.
+        // The heavy ops: multiply/divide/add drive the limb kernel; sqrt/exp the iterative loops.
         let results: [SW; 7] = [a + b, a - b, a * b, a / b, a % b, a.sqrt(), a.magnitude()];
         for r in results {
             let n = [
