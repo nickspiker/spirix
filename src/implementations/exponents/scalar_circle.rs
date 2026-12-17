@@ -64,6 +64,10 @@ where
                     exponent: Self::ambiguous_exponent(),
                 };
             }
+            // Positive normal base, exploded exponent on the real axis: the same case as Circle^Scalar with a positive real base (see real_power_exploded). A negative base, or an exponent off the real axis, cannot commit an angle and stays undefined.
+            if self.is_normal() && self.is_positive() && exp.exploded() && exp.imaginary == F::zero() {
+                return Circle::<F, E>::real_power_exploded(self, exp.real > F::zero());
+            }
             if exp.exploded() {
                 let prefix: F = POWER_TRANSFINITE.prefix.sa();
                 return Circle {

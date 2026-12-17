@@ -310,7 +310,7 @@ impl<F: Integer, E: Integer> Scalar<F, E>
 where
     Scalar<F, E>: ScalarConstants,
 {
-    /// Inherent convenience methods, delegating to the Into<iN>/<uN> impls. Behavior: Zero and Undefined → 0; Infinity → MAX (it has no sign, so it saturates high); Vanished of either sign → 0 (treated as negligible before flooring, so a negative vanished does not floor to -1); Exploded → MIN/MAX by sign; normal values floor (toward negative infinity, not toward zero like `as`) and saturate on overflow; unsigned targets return 0 for any negative value, including negative exploded.
+    /// Inherent convenience methods, delegating to the `Into<iN>`/`Into<uN>` impls. Behavior: Zero and Undefined → 0; Infinity → MAX (it has no sign, so it saturates high); Vanished of either sign → 0 (treated as negligible before flooring, so a negative vanished does not floor to -1); Exploded → MIN/MAX by sign; normal values floor (toward negative infinity, not toward zero like `as`) and saturate on overflow; unsigned targets return 0 for any negative value, including negative exploded.
     #[inline]
     pub fn to_i8(&self) -> i8 {
         (*self).into()

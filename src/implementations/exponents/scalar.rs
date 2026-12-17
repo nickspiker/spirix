@@ -440,8 +440,8 @@ where
     ///
     /// - `[℘]` ➔ `[℘]` Undefined values remain undefined
     /// - `[0]` ➔ `[1]` e^0 = 1 (identity property)
-    /// - `[↑+]` ➔ `[↑ e^+∞]` Positive infinity yields positive infinity
-    /// - `[↑-]` ➔ `[0]` Negative infinity yields zero
+    /// - `[↑+]` ➔ `[↑+]` Past the largest normal, the result is past it too
+    /// - `[↑-]` ➔ `[↓+]` Past the most negative normal, the result is tiny and positive
     /// - `[↓-]` ➔ `[1-]` Tiny negative yields slightly less than 1
     /// - `[↓+]` ➔ `[1]` Tiny positive yields exactly 1
     /// - `[#]` ➔ `[#]` or `[↑]` or `[0]` A finite, exploded, vanished or zero Scalar
@@ -468,15 +468,16 @@ where
             if self.is_infinite() {
                 return *self;
             }
+            // Exploded: the input's sign is known and its magnitude is past the largest normal, which is at least 2^127 on the narrowest exponent, so e^x has a binary exponent past ±2^127 and is out of range on every type: e^(+↑) = +↑ and e^(-↑) = +↓. The significand is lost with the input's magnitude, so both are the canonical positive escaped value.
             if self.exploded() {
-                if self.is_negative() {
-                    return Self::ZERO;
-                } else {
-                    return Self {
-                        fraction: POWER_TRANSFINITE.prefix.sa(),
-                        exponent: Self::ambiguous_exponent(),
-                    };
-                }
+                return Self {
+                    fraction: if self.is_negative() {
+                        Self::pos_one_vanished()
+                    } else {
+                        Self::pos_one_exploded()
+                    },
+                    exponent: Self::ambiguous_exponent(),
+                };
             }
             // Vanished values
             if self.is_negative() {
@@ -515,24 +516,28 @@ where
 
         let mut remaining_exponent = integer_part.magnitude();
 
-        // Walk every set bit of the integer part.
-        // The bound is the FRACTION width, not the exponent width: `remaining_exponent` is a magnitude living in the fraction, so it can carry far more bits than the exponent type (e.g. 2^1108.5 needs e^768, and 768 is 10 bits wide in an i8-exponent Scalar).
-        // The old `exponent_bits()` cap silently dropped the high bits, collapsing large results back to a bogus normal.
-        for _bit in 0..Self::fraction_bits() {
+        // Walk the integer part's bits from the units place up, squaring e as it goes: e^n is the product of e^(2^i) over n's set bits.
+        // The walk runs while a set bit remains (the remainder is at least one). It ends within exponent_bits + 1 steps whatever the input: e^(2^i) leaves the range by i = exponent_bits, and once it has, the set bit still above it takes the result out with it. The old walk stopped after fraction_bits steps, so an integer part whose set bits all sat higher than that (2^20 on an F3, the largest normal on any type) never met one and came back as e^0 = 1.
+        // A magnitude that itself escaped (the two's complement boundary, the most negative normal) is past every normal and takes the result out directly.
+        if !remaining_exponent.is_normal() && !remaining_exponent.is_zero() {
+            integer_result = Self {
+                fraction: Self::pos_one_exploded(),
+                exponent: Self::ambiguous_exponent(),
+            };
+        }
+        while remaining_exponent >= Self::ONE {
+            if !current_power.is_normal() {
+                integer_result *= current_power;
+                break;
+            }
             if (remaining_exponent & Self::ONE) == 1 {
                 integer_result *= current_power;
             }
             remaining_exponent = remaining_exponent >> 1;
-            if remaining_exponent.vanished() || remaining_exponent.is_zero() {
-                break; // Exit when done processing bits
-            }
-            // Once the running product has escaped it can never return to normal range (multiply carries [^] x [#] = [^]), so the result is already settled and further squaring is wasted work.
+            // Once the running product has escaped it can never return to normal range (multiply carries [^] x [#] = [^]), so the result is already settled.
             if !integer_result.is_normal() {
                 break;
             }
-            // Square for the next set bit.
-            // If this escapes (e.g. E^128 in an i8 exponent), we must NOT stop on the square alone: a higher set bit still needs to multiply this escaped power into the result so the answer escapes too.
-            // reciprocal() later turns a negative integer_part into the matching vanished/zero.
             current_power = current_power.square();
         }
 
@@ -558,8 +563,8 @@ where
     /// Returns identical special cases as the exp() function, but for base 2 instead of base e:
     /// - `[℘]` ➔ `[℘]` Undefined values remain undefined
     /// - `[0]` ➔ `[1]` 2^0 = 1 (identity property)
-    /// - `[↑+]` ➔ `[↑ 2^+∞]` Positive infinity yields positive infinity
-    /// - `[↑-]` ➔ `[0]` Negative infinity yields zero
+    /// - `[↑+]` ➔ `[↑+]` Past the largest normal, the result is past it too
+    /// - `[↑-]` ➔ `[↓+]` Past the most negative normal, the result is tiny and positive
     /// - `[↓-]` ➔ `[1-]` Tiny negative yields slightly less than 1
     /// - `[↓+]` ➔ `[1]` Tiny positive yields exactly 1
     /// - `[#]` ➔ `[#]` or `[↑]` or `[0]` A finite, exploded, or zero Scalar

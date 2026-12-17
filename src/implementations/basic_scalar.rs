@@ -787,7 +787,7 @@ where
     /// 2. `wrapping_neg` the inflated value.
     /// 3. Re-normalize: count leading same bits, shift so the result lands at the class-appropriate normalization level (FRAC for normal, N-1 for exploded, N-2 for vanished), adjust exponent for normal, deflate back to stored form.
     ///
-    /// ~5-7× more instructions than [`Self::scalar_negate`] on x86, but near- constant timing (one `is_normal` branch, no input-dependent data misprediction). Preferred when:
+    /// ~5-7× more instructions than `scalar_negate` on x86, but near- constant timing (one `is_normal` branch, no input-dependent data misprediction). Preferred when:
     /// - targeting the FPGA as reference (inflate pipeline is already in hw);
     /// - side-channel resistance matters;
     /// - uniformity with the patent's no-special-case narrative matters.

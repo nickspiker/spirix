@@ -55,7 +55,7 @@ where
     ///
     /// - **Precision** (`.N`): Specifies the base (2-36). Default is 10.
     /// - **Width** (`:N`): Specifies how many digits to display. Default is calculated from the fraction bits as `log_base(2^fraction_bits)`.
-    /// - **Alternate** (`#`): Emit digits in the PRIVATE-USE block — digit N as codepoint `0x10 + N` — instead of ASCII, so a consumer whose font maps that range draws its own numerals with no transliteration pass (see [`digit_char`]). Requires base ≤ 16, since the block holds sixteen slots; above that the flag is ignored and digits stay ASCII.
+    /// - **Alternate** (`#`): Emit digits in the PRIVATE-USE block — digit N as codepoint `0x10 + N` — instead of ASCII, so a consumer whose font maps that range draws its own numerals with no transliteration pass (see `digit_char`). Requires base ≤ 16, since the block holds sixteen slots; above that the flag is ignored and digits stay ASCII.
     ///
     /// # Examples
     ///

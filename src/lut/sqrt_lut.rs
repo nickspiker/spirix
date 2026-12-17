@@ -24,7 +24,7 @@ const fn generate_sqrt_lut() -> [u8; 256] {
     lut
 }
 
-/// Lookup table mapping 8-bit input to approximate sqrt result LUT[i] ≈ sqrt((i << 8) | 0xFF)
+/// Lookup table mapping 8-bit input to approximate sqrt result `LUT[i] ≈ sqrt((i << 8) | 0xFF)`
 pub const SQRT_LUT: [u8; 256] = generate_sqrt_lut();
 
 #[cfg(test)]

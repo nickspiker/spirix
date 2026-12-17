@@ -69,6 +69,15 @@ where
                     return Self::ZERO;
                 }
             }
+            // Normal base on the positive real axis, exploded exponent on the real axis: no angle on either side, so the result is on the positive real axis and its magnitude resolves by dominance (see real_power_exploded). An exploded exponent off the real axis leaves the angle Im(w)·ln|z| unknowable, and stays undefined below.
+            if self.is_normal()
+                && self.imaginary == F::zero()
+                && self.real > F::zero()
+                && exp.exploded()
+                && exp.imaginary == F::zero()
+            {
+                return Self::real_power_exploded(&self.r(), exp.real > F::zero());
+            }
             // Normal (or ∞ with Re(w) = 0) base, non-normal exponent: transfinite exponents (exploded/∞) → ℘^⬆; vanished exponent → ℘^⬇ (was a single ℘^⬇ catch-all that mislabeled the transfinite cases).
             let prefix: F = if exp.vanished() {
                 POWER_VANISHED.prefix.sa()

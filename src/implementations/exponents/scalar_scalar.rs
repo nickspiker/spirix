@@ -114,10 +114,29 @@ where
                     exponent: Self::ambiguous_exponent(),
                 };
             }
-            // Normal base with an escaped/infinite exponent, unchanged behavior:
+            // Normal base, exploded exponent. A negative base needs the exponent's parity, which is past the range boundary with the rest of its magnitude → ℘^⬆. A positive base resolves by dominance, as an escaped base does above: b^p = 2^(p·lb b), and p·lb b is an exploded value whose sign is lb b's sign times p's, so the result explodes when the base is above one and the exponent positive (or below one and negative) and vanishes otherwise. The significand is lost with p's magnitude, so the result is the canonical positive escaped value. (A base of exactly one returned above.)
             if exp.exploded() {
+                if self.is_negative() {
+                    return Self {
+                        fraction: POWER_TRANSFINITE.prefix.sa(),
+                        exponent: Self::ambiguous_exponent(),
+                    };
+                }
+                // Dominance is held to the range boundary, never assumed: |p| is past the largest normal, and b^p is monotone in p, so b^p is at least as far out as b^edge, with edge the largest normal of p's sign. If b^edge has already left the range, the result has, on the same side. If it has not (a base within a few last places of one on a type whose exponent cannot count its fraction, F7E3), the class is unknown and the result is undefined.
+                let edge = if exp.is_positive() {
+                    <Self as ScalarConstants>::MAX
+                } else {
+                    <Self as ScalarConstants>::MIN
+                };
+                let at_edge = (self.lb() * edge).powb();
                 return Self {
-                    fraction: POWER_TRANSFINITE.prefix.sa(),
+                    fraction: if at_edge.exploded() {
+                        Self::pos_one_exploded()
+                    } else if at_edge.vanished() || at_edge.is_zero() {
+                        Self::pos_one_vanished()
+                    } else {
+                        POWER_TRANSFINITE.prefix.sa()
+                    },
                     exponent: Self::ambiguous_exponent(),
                 };
             }

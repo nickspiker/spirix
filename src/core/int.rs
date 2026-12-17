@@ -2,7 +2,7 @@
 //!
 //! `Int<L>` is one two's complement integer of `L << LIMB_LOG` bits, held as `[Limb; L]` with limb 0 least significant. It is `Copy`, owns no heap, and has the same bit layout rule as `i8`..`i128`: the sign is the top bit, negation is `!x + 1`, an arithmetic right shift floors. Nothing about a Spirix class pattern changes with the width, because every pattern is read from the top bits down.
 //!
-//! All the arithmetic is the slice kernel in [`limbs`](crate::core::limbs); this file only gives it a type.
+//! All the arithmetic is the slice kernel in [`limbs`]; this file only gives it a type.
 //!
 //! Overflow follows the primitives: `+`, `-` and unary `-` assert in a debug build and wrap in a release build, and the `wrapping_*` methods wrap in both. `*` wraps in both, because checking it needs the double-width product and a generic `Int<L>` cannot name its own double.
 

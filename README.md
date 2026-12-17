@@ -452,7 +452,7 @@ Escaped bases resolve much further than a blanket undefined, because the escape 
 - **integer p**: `(m·2^E)^p = m^p · 2^(pE)`: `pE` is still an integer, still hidden, so class, parity sign, AND phase all survive thru the multiply chain. `x^1 ≡ x` holds for escaped values, and `pow(x, 2) ≡ x.square()`.
 - **non-integer |p| > 1, positive base**: the class is determinate (`tiny^p` stays tiny, `huge^p` stays huge; `p < 0` inverts thru the reciprocal) but the fractional part of `pE` bleeds into the significand with `E` unknown, so the phase is honestly lost → canonical escaped. (A Circle does better: its angle rotates to `p·θ` without touching the hidden magnitude, so escaped Circles keep exact orientation even here.)
 - **non-integer 0 < |p| < 1**: `tiny^p` can re-enter normal range (`(2^-1000)^0.01 = 2^-10`), so the class itself is indeterminate → `℘↓^` / `℘⬆^`.
-- **escaped exponent**: magnitude dominance resolves a positive base (`↓^↑ = ↓`, `↓^-↑ = ↑`), but a transfinite exponent's parity is unknowable, so a negative base → `℘^⬆`.
+- **escaped exponent**: magnitude dominance resolves a positive base (`↓^↑ = ↓`, `↓^-↑ = ↑`), but a transfinite exponent's parity is unknowable, so a negative base → `℘^⬆`. A normal positive base resolves the same way from which side of one it is on: `2^↑ = ↑`, `2^-↑ = ↓`, `0.5^↑ = ↓`, with the significand lost (canonical escaped). Dominance is checked at the range boundary: the result leaves when the base raised to the largest normal of the exponent's sign has already left, which is every base on every type but `F7E3`, where a base within a few last places of one is still in range there and gives `℘^⬆`. For a Circle this holds where there is no angle to lose, a base on the positive real axis and an exploded exponent on the real axis, and the result is on the positive real axis exactly; any other base or exponent direction would rotate by an unknowable amount and stays `℘^⬆`.
 
 Reading: columns are the exponent's class (`[±#]` = normal split by sign where it matters); `X / Y` resolves to `X` for a positive exponent and `Y` for a negative one.
 
@@ -460,7 +460,7 @@ Reading: columns are the exponent's class (`[±#]` = normal split by sign where 
 |---|-----|-----|-----|-----|-----|------|
 | **base [0]** | [#] =1 | [0] / [∞] | [0] / [∞] | [0] / [∞] | [0] / [∞] | [℘?] |
 | **base [↓]** | [#] =1 | [℘^↓] | int p: [↓] / [↑] with phase · frac \|p\|>1: [↓] / [↑] canonical · frac \|p\|<1: [℘↓^] | [↓] / [↑] (neg base: [℘^⬆]) | [℘^⬆] | [℘?] |
-| **base [#]** | [#] =1 | [℘^↓] | [#], [↓], [↑] (neg base, frac p: [℘-^]) | [℘^⬆] | [℘^⬆] | [℘?] |
+| **base [#]** | [#] =1 | [℘^↓] | [#], [↓], [↑] (neg base, frac p: [℘-^]) | above one: [↑] / [↓] · below one: [↓] / [↑] · one: [#] =1 (neg base, or still in range at the boundary: [℘^⬆]) | [℘^⬆] | [℘?] |
 | **base [↑]** | [#] =1 | [℘^↓] | int p: [↑] / [↓] with phase · frac \|p\|>1: [↑] / [↓] canonical · frac \|p\|<1: [℘⬆^] | [↑] / [↓] (neg base: [℘^⬆]) | [℘^⬆] | [℘?] |
 | **base [∞]** | [#] =1 | [∞] / [0] | [∞] / [0] | [∞] / [0] | [∞] / [0] | [℘?] |
 | **[℘¿]** | [℘¿] | [℘¿] | [℘¿] | [℘¿] | [℘¿] | [℘?] |
@@ -540,7 +540,7 @@ at `x = 1`.
 
 Same class behavior; different bases don't change the table. Negligible inputs
 (`[0]`, `[±↓]`) land at `1` since `e^0 = 2^0 = 1`. `[-↑]` rigorously collapses
-to `[0]` (e^-∞ = 0); `[+↑]` can't resolve without magnitude.
+to `[+↓]` and `[+↑]` to `[+↑]`: the magnitude is past the largest normal, so the result is out of range on the matching side, with its significand lost (canonical escaped).
 
 | Input | Output |
 |-------|--------|
@@ -549,8 +549,8 @@ to `[0]` (e^-∞ = 0); `[+↑]` can't resolve without magnitude.
 | `[-↓]` | `[+#]` (≈ 1, slightly below) |
 | `[+#]` | `[+#]` or `[+↑]` (large positive input may overflow) |
 | `[-#]` | `[+#]` or `[+↓]` or `[0]` (large negative input may underflow) |
-| `[+↑]` | `[℘ ^⬆]` |
-| `[-↑]` | `[0]` (e^-∞ = 0) |
+| `[+↑]` | `[+↑]` |
+| `[-↑]` | `[+↓]` |
 | `[∞]` | `[∞]` |
 | `[℘?]` | `[℘?]` |
 
@@ -840,7 +840,7 @@ These undefined states propagate thru operations, preserving the first cause of 
 
 ```toml
 [dependencies]
-spirix = "0.2.0"
+spirix = "0.2.1"
 ```
 
 The crate is `no_std`. Three features:

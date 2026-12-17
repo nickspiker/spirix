@@ -4,6 +4,13 @@ All notable changes to Spirix are documented here.
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-16
+
+### Fixed
+- A normal positive base raised to an exploded exponent resolves by dominance where it returned `℘^⬆`: above one to `+↑` explodes, below one vanishes, a negative exponent swaps them, and one stays one. So the tower `2^(2^(2^(2^(2^2))))` ends exploded, the same value repeated multiplication reaches. In all four powers (Scalar^Scalar, Circle^Scalar, Circle^Circle, Scalar^Circle); for a Circle only where no angle is involved (base on the positive real axis, exponent on the real axis), and the result is on the positive real axis. A negative base, a base off the real axis and an exploded exponent off the real axis are `℘^⬆` as before (tests/power_exploded_exponent.rs). Dominance is held to the range boundary: the base raised to the largest normal of the exponent's sign must already be out of range, which fails only on `F7E3` for a base within a few last places of one, and that gives `℘^⬆`.
+- `exp` and `powb` of an exploded value leave the range on the matching side: `exp(+↑) = +↑` (was `℘^⬆`) and `exp(-↑) = +↓` (was exactly `0`). A Circle on the real axis does the same and lands on the positive real axis; off the real axis the angle is unknowable and it is `℘^⬆` (Re > 0) or `0` (Re < 0) as before.
+- `exp` of a normal value whose integer part has no set bit within the fraction's width returned `1`: `exp` of the largest normal on every type, and in-range cases such as `exp(2^20)` on `F3E7`. The integer part's bits are now walked until none remain, in at most `exponent_bits + 1` steps.
+
 ## [0.2.0] - 2026-12-15
 
 ### Added

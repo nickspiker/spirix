@@ -95,7 +95,11 @@ where
                     Self::INFINITY
                 };
             }
-            // Normal base, non-normal exponent: transfinite exponents (exploded or ∞) can't commit a rotation → ℘^⬆; a vanished exponent is the 0·∞-adjacent form ℘^⬇.
+            // Normal base on the positive real axis, exploded exponent: θ = 0, so the rotation p·θ is zero whatever p is, and the magnitude resolves by dominance (see real_power_exploded).
+            if exp.exploded() && self.imaginary == F::zero() && self.real > F::zero() {
+                return Self::real_power_exploded(&self.r(), exp.is_positive());
+            }
+            // Any other normal base, non-normal exponent: transfinite exponents (exploded or ∞) can't commit a rotation → ℘^⬆; a vanished exponent is the 0·∞-adjacent form ℘^⬇.
             let prefix: F = if exp.vanished() {
                 POWER_VANISHED.prefix.sa()
             } else {
@@ -116,6 +120,35 @@ where
         let ln_z = self.ln();
         let s_ln_z = ln_z * exp;
         s_ln_z.exp()
+    }
+
+    /// A positive real normal base raised to an exploded real exponent of the given sign. The angle is exactly zero (a positive real base has θ = 0 and the exponent has no imaginary part), so the result is one, exploded or vanished on the positive real axis. An escaped Circle stores its direction (N1 shape exploded, N2 vanished), and the direction here is exact.
+    pub(crate) fn real_power_exploded(base: &Scalar<F, E>, exp_positive: bool) -> Self {
+        // The magnitude is the Scalar power's, which holds dominance to the range boundary and answers undefined where the class is unknown.
+        let magnitude = base.scalar_power_scalar(&if exp_positive {
+            <Scalar<F, E> as ScalarConstants>::EXPLODED_POS
+        } else {
+            <Scalar<F, E> as ScalarConstants>::EXPLODED_NEG
+        });
+        if magnitude.is_normal() {
+            return Self::ONE;
+        }
+        if magnitude.is_undefined() {
+            return Self {
+                real: magnitude.fraction,
+                imaginary: magnitude.fraction,
+                exponent: magnitude.exponent,
+            };
+        }
+        Self {
+            real: if magnitude.exploded() {
+                Self::pos_one_normal()
+            } else {
+                Self::pos_one_normal() >> 1usize
+            },
+            imaginary: F::zero(),
+            exponent: Self::ambiguous_exponent(),
+        }
     }
 
     /// Raise an escaped Circle to a non-integer real power with |p| > 1: the magnitude class is fixed by dominance (same class for p > 0, inverted thru the reciprocal for p < 0), and the direction rotates from the stored θ to p·θ.

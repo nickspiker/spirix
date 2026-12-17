@@ -191,8 +191,20 @@ where
             if self.vanished() {
                 return Self::ONE;
             }
-            // Exploded: |e^z| = e^Re(z), and Re(z)'s SIGN is stored in the orientation even tho the magnitude is lost. Re < 0 → e^(-huge) = 0, definite (Scalar parallel: exp(-↑) = 0). Re ≥ 0 → the result's angle Im(z) mod 2π is unknowable → ℘^⬆. Circle components are plain two's complement, so the raw sign test is correct here.
+            // Exploded: |e^z| = e^Re(z), and Re(z)'s SIGN is stored in the orientation even tho the magnitude is lost. Off the real axis the result's angle Im(z) mod 2π is unknowable: Re < 0 → the magnitude collapses and no direction can be stored for a vanished value, so 0; Re ≥ 0 → ℘^⬆. Circle components are plain two's complement, so the raw sign test is correct here.
             if self.exploded() {
+                // On the real axis there is no angle at all: Im(z) is exactly zero, so the result is on the positive real axis, exploded for Re > 0 and vanished for Re < 0, as the Scalar exp gives. An escaped Circle stores its direction (N1 shape exploded, N2 vanished).
+                if self.imaginary == F::zero() {
+                    return Self {
+                        real: if self.real.is_negative() {
+                            Self::pos_one_normal() >> 1usize
+                        } else {
+                            Self::pos_one_normal()
+                        },
+                        imaginary: F::zero(),
+                        exponent: Self::ambiguous_exponent(),
+                    };
+                }
                 if self.real.is_negative() {
                     return Self::ZERO;
                 }

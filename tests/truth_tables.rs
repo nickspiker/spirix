@@ -483,9 +483,9 @@ fn exp_unary_truth_table() {
         "[+↑]",
         ep,
         ep.exp(),
-        &[Exploded, Infinity, Undefined],
+        &[Exploded],
     );
-    check_unary("exp", "[-↑]", en, en.exp(), &[Zero]); // e^-∞ = 0
+    check_unary("exp", "[-↑]", en, en.exp(), &[Vanished]); // e^(-huge) is tiny and positive, never zero
     check_unary("exp", "[∞]", inf, inf.exp(), &[Infinity]);
     check_unary("exp", "[℘]", und, und.exp(), &[Undefined]);
 }
@@ -982,9 +982,9 @@ fn powb_unary_truth_table() {
         "[+↑]",
         ep,
         ep.powb(),
-        &[Exploded, Infinity, Undefined],
+        &[Exploded],
     );
-    check_unary("powb", "[-↑]", en, en.powb(), &[Zero]); // 2^-∞ = 0
+    check_unary("powb", "[-↑]", en, en.powb(), &[Vanished]); // 2^(-huge) is tiny and positive, never zero
     check_unary("powb", "[∞]", inf, inf.powb(), &[Infinity]);
     check_unary("powb", "[℘]", und, und.powb(), &[Undefined]);
 }
