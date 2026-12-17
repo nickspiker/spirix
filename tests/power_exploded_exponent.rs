@@ -40,6 +40,10 @@ tower!(tower_f5e3, ScalarF5E3, CircleF5E3);
 tower!(tower_f6e4, ScalarF6E4, CircleF6E4);
 tower!(tower_f7e3, ScalarF7E3, CircleF7E3);
 tower!(tower_f8e4, ScalarF8E4, CircleF8E4);
+// Wide exponents: 2^65536 is still normal here, and an integer too large to square thru, so the fifth level is a normal base to a huge normal integer.
+tower!(tower_f6e6, ScalarF6E6, CircleF6E6);
+tower!(tower_f7e7, ScalarF7E7, CircleF7E7);
+tower!(tower_f9e6, ScalarF9E6, CircleF9E6);
 
 #[test]
 fn dominance_follows_the_base_and_the_sign() {
@@ -160,4 +164,26 @@ fn exp_of_a_huge_normal_is_not_one() {
     assert!(whole > half && half > S::from(2));
     let ratio = whole / half.square();
     assert!(ratio > S::from(0.5) && ratio < S::from(2), "{ratio}");
+}
+
+/// A normal base on the real axis raised to a normal integer too large to square thru: no angle to lose, so the magnitude resolves by dominance onto the positive real axis; a base off the real axis stays undefined.
+#[test]
+fn a_real_base_to_a_huge_normal_integer_resolves() {
+    type S = ScalarF6E6;
+    type C = CircleF6E6;
+    let n = S::from(2).pow(S::from(1 << 16));
+    assert!(n.is_normal() && n.is_integer());
+    let third = S::ONE / S::from(3);
+    for (base, up) in [(S::from(2), true), (S::from(-2), true), (third, false), (-third, false)] {
+        for (e, flip) in [(n, false), (-n, true)] {
+            let z = C::from(base).pow(e);
+            assert!(if up != flip { z.exploded() } else { z.vanished() }, "{base:?} to {e:?}: {z:?}");
+            assert!(z.r().is_positive() && z.i().is_zero(), "off the positive real axis: {z:?}");
+            let zz = C::from(base).pow(C::from(e));
+            assert!(if up != flip { zz.exploded() } else { zz.vanished() }, "Circle exponent, {base:?} to {e:?}: {zz:?}");
+        }
+    }
+    assert!(C::from(S::ONE).pow(n) == C::ONE);
+    assert!(C::from(-S::ONE).pow(n) == C::ONE);
+    assert!(C::from((S::from(2), S::from(1))).pow(n).is_undefined());
 }

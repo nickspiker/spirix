@@ -209,6 +209,23 @@ where
             if base.is_undefined() {
                 return base;
             }
+            // A normal base on the real axis has no angle to lose: θ is exactly 0 or π, and |n| this large is even (the Scalar twin's proof), so n·θ is a whole number of turns and the result lies on the positive real axis.
+            // Its magnitude is the Scalar integer power's, which resolves by dominance: exploded, vanished, or one for a base of magnitude one.
+            if self.is_normal() && self.imaginary == F::zero() {
+                let magnitude = self.r().integer_power(n);
+                if magnitude.is_normal() {
+                    return Self::ONE;
+                }
+                return Self {
+                    real: if magnitude.exploded() {
+                        Self::pos_one_normal()
+                    } else {
+                        Self::pos_one_normal() >> 1usize
+                    },
+                    imaginary: F::zero(),
+                    exponent: Self::ambiguous_exponent(),
+                };
+            }
             let prefix: F = POWER_TRANSFINITE.prefix.sa();
             return Self {
                 real: prefix,

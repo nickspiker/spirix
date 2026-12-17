@@ -4,6 +4,11 @@ All notable changes to Spirix are documented here.
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-16
+
+### Fixed
+- A normal Circle on the real axis raised to a normal integer at or past `2^(FRAC + EXP)` resolves by dominance where it returned `℘^⬆`. 0.2.1 covered an exploded exponent; on a wide exponent the tower `2^(2^(2^(2^(2^2))))` never meets one, because its fourth level `2^65536` is still a normal number there (`E6`, `E7`), and an integer too large to square thru, so Circle `pow` gave up on the angle. A base on the real axis has no angle to lose (θ is 0 or π and an integer that large is even), so the result is on the positive real axis with the Scalar integer power's magnitude: exploded, vanished, or one for a base of magnitude one. In Circle^Scalar and Circle^Circle. A base off the real axis is `℘^⬆` as before (tests/power_exploded_exponent.rs, the towers on `F6E6`, `F7E7` and `F9E6`).
+
 ## [0.2.1] - 2026-12-16
 
 ### Fixed
