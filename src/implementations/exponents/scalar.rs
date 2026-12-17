@@ -11,7 +11,8 @@ where
     Scalar<F, E>: ScalarConstants,
 {
     /// Squares this Scalar. Specialized for a² to avoid the double abnormal check, double inflate, sign comparison, and leading_ones branch of multiply(a, a). Result is always positive, so leading_zeros is the only normalization needed.
-    pub fn square(&self) -> Self {
+    #[doc(hidden)]
+    pub fn square_vt(&self) -> Self {
         if !self.is_normal() {
             // Edge cases delegate to multiplication (same tables, same logic).
             return self.scalar_multiply_scalar(self);
@@ -81,7 +82,8 @@ where
         Self { fraction, exponent }
     }
     /// Square root — restoring binary, bit-exact floor. Subtractive method on inflated unsigned value, 1 bit per iteration. Matches hardware spirix_sqrt_iter. Double-wide types only, no multiply.
-    pub fn sqrt(&self) -> Self {
+    #[doc(hidden)]
+    pub fn sqrt_vt(&self) -> Self {
         if !self.is_normal() {
             if self.is_undefined() || self.is_uniform() {
                 return *self;

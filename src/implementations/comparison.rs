@@ -119,7 +119,8 @@ where
     ///
     /// // Unordered comparisons let infinity: ScalarF5E3 = ScalarF5E3::ONE / 0_i32; let undefined: ScalarF5E3 = ScalarF5E3::ZERO / 0_i32; assert_eq!(a.compare(&infinity), None); assert_eq!(a.compare(&undefined), None);
     /// ```
-    pub(crate) fn compare(&self, other: &Scalar<F, E>) -> Option<Ordering> {
+    #[doc(hidden)]
+    pub fn compare_vt(&self, other: &Scalar<F, E>) -> Option<Ordering> {
         if self.is_normal() && other.is_normal() {
             // Different signs: positive > negative regardless of exponents. Without this, cross-sign + different-exp pairs misdirect thru the cmp.reverse() branch (e.g. +exp=5 vs -exp=10 returns Less).
             if self.is_negative() != other.is_negative() {

@@ -1,0 +1,16 @@
+[package]
+name = "ct_check"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+# The probes: one function per constant-time operation and rung, compiled to assembly for each target and read back by the `ct_check` binary.
+[lib]
+path = "src/probes.rs"
+
+[dependencies]
+spirix = { path = "../..", default-features = false, features = ["ct"] }
+
+[profile.release]
+opt-level = 3
+codegen-units = 1

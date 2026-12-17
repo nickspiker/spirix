@@ -646,7 +646,8 @@ where
     }
 
     /// Negates both real and imaginary components in place (a+bi → -a-bi). Escaped values preserve their escape state; zero, infinity, and undefined are unchanged.
-    pub(crate) fn circle_negate(&mut self) {
+    #[doc(hidden)]
+    pub fn circle_negate_vt(&mut self) {
         if self.exponent != Self::ambiguous_exponent() {
             let one: E = 1u8.as_();
             if self.real == Self::neg_one_normal() {

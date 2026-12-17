@@ -742,7 +742,8 @@ where
     /// Normal: `wrapping_neg` on the stored fraction, with pos_one ↔ neg_one boundaries handled by shifting the exponent.
     ///
     /// Produces the same result as [`Self::scalar_negate_unified`] — see that method for when the unified pipeline variant is preferred (FPGA targets, side-channel sensitivity, patent spec consistency).
-    pub(crate) fn scalar_negate(&mut self) {
+    #[doc(hidden)]
+    pub fn scalar_negate_vt(&mut self) {
         if !self.is_normal() {
             let top_three = self.prefix() >> 5;
             if top_three == top_three.rotate_right(1) {
@@ -976,7 +977,8 @@ where
     ///
     /// // Floor of undefined remains undefined let undefined = ScalarF5E5::ZERO / 0; assert!(undefined.floor().is_undefined());
     /// ```
-    pub fn floor(&self) -> Self {
+    #[doc(hidden)]
+    pub fn floor_vt(&self) -> Self {
         // Handle non-normal values first
         if !self.is_normal() {
             // Vanished values should floor to ZERO or NEG_ONE
@@ -1052,7 +1054,8 @@ where
     ///
     /// // Ceiling of undefined remains undefined let undefined: ScalarF7E5 = ScalarF7E5::ZERO / 0_i128;  // 0/0 is undefined assert!(undefined.ceil().is_undefined());
     /// ```
-    pub fn ceil(&self) -> Self {
+    #[doc(hidden)]
+    pub fn ceil_vt(&self) -> Self {
         let f = self.floor();
         // "Already integer" means floor equals self exactly, not just that the fraction bits coincide — NEG_ONE's stored fraction (0x00) matches any neg_one_normal-shaped self at any exponent.
         if f.fraction == self.fraction && f.exponent == self.exponent {
@@ -1100,7 +1103,8 @@ where
     ///
     /// // Undefined Scalars maintain their undefined state let undefined: ScalarF7E6 = ScalarF7E6::ZERO / 0_i128; assert!(undefined.round().fraction == undefined.fraction && undefined.round().exponent == undefined.exponent);
     /// ```
-    pub fn round(&self) -> Self {
+    #[doc(hidden)]
+    pub fn round_vt(&self) -> Self {
         if !self.is_normal() {
             if self.vanished() {
                 return Self::ZERO;

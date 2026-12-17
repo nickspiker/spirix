@@ -75,3 +75,6 @@ gpu/hip/tests/test_denormal_ftz
 gpu/hip/tests/test_scalar_add
 gpu/hip/tests/test_scalar_sqrt
 gpu/hip/tests/test_subtract
+
+# The constant-time checker builds its probes for every target here
+tools/ct_check/target/

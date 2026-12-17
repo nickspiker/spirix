@@ -50,7 +50,8 @@ where
     ///
     /// // Adding two exploded Circles assert!((huge + huge).is_undefined());
     /// ```
-    pub(crate) fn circle_add_circle(&self, circle: &Self) -> Self {
+    #[doc(hidden)]
+    pub fn circle_add_circle_vt(&self, circle: &Self) -> Self {
         if self.is_normal() && circle.is_normal() {
             // AMBIG=0 native: dominance via unsigned-cyclic compare on stored exp (matches Scalar add/sub).
             let (big, small) = if self.exponent.into_unsigned() > circle.exponent.into_unsigned() {

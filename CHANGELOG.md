@@ -4,6 +4,9 @@ All notable changes to Spirix are documented here.
 
 ## [Unreleased]
 
+### Added
+- Feature `ct`: constant-time arithmetic. With it on, the covered operations run the same instructions at every input, for every class of operand, and return the same bits as without it. Covered, for a fraction and exponent of 64 bits or fewer: Scalar `+`, `-`, `*`, `/`, unary `-`, `square`, `sqrt`, comparison and equality, `floor`, `ceil`, `round`, and conversion from and to every primitive integer; Circle `+`, `-`, `*`, `/` and unary `-` with another Circle. Everything else keeps the variable-time code under `ct`: the rungs with a 128-bit or wider field, operations mixing a Circle with a Scalar, the other Circle functions, `min`/`max`/`clamp`/`frac`, the IEEE float conversions, and the transcendental functions. `tests/constant_time.rs` holds the two kernels to identical bits; `tools/ct_check` compiles the operations for x86-64, macOS arm64 and Android arm64 and fails on a conditional branch, a hardware divide or a call out of the checked code in any of them.
+
 ## [0.2.2] - 2026-12-16
 
 ### Fixed

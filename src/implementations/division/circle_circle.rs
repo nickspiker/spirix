@@ -8,7 +8,8 @@ where
     Circle<F, E>: CircleConstants,
     Scalar<F, E>: ScalarConstants,
 {
-    pub(crate) fn circle_divide_circle(&self, other: &Self) -> Self {
+    #[doc(hidden)]
+    pub fn circle_divide_circle_vt(&self, other: &Self) -> Self {
         if self.is_normal() && other.is_normal() {
             // AMBIG=0 native unified pipeline. Complex division: (a+bi)/(c+di) = ((ac+bd) + (bc-ad)i) / (c² + d²). Reciprocal computed in fixed-point (scale = 2^(2*FRAC-2)) then multiplied with numerators.
             // Canonicalize non-canonical pairs first (pub-field-constructible de-normalized values would zero the reciprocal's divisor and lose product precision). Zero pairs resolve immediately: 0-valued/x = 0, x/0-valued = ∞.

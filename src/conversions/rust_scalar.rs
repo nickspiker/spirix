@@ -332,6 +332,12 @@ macro_rules! impl_from_int {
                 ///    - The fraction is normalized accordingly
                 ///    - The exponent is set
                 fn from(value: $i) -> Self {
+                    #[cfg(feature = "ct")]
+                    if Self::CT_KERNEL {
+                        let wide = value as i128;
+                        let sign = wide >> 127;
+                        return Self::ct_from_integer((wide ^ sign).wrapping_sub(sign) as u128, value < 0, value == <$i>::MIN, <$i>::BITS as isize);
+                    }
                     if value == 0 {
                         return Self::ZERO;
                     }
@@ -500,6 +506,10 @@ macro_rules! impl_from_uint {
                 ///    - The fraction is normalized accordingly
                 ///    - The exponent is set
                 fn from(value: $u) -> Self {
+                    #[cfg(feature = "ct")]
+                    if Self::CT_KERNEL {
+                        return Self::ct_from_integer(value as u128, false, false, <$u>::BITS as isize);
+                    }
                     if value == 0 {
                         return Self::ZERO;
                     }

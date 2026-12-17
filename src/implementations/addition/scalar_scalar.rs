@@ -53,7 +53,8 @@ where
     ///
     /// // Adding two exploded Scalars assert!((huge + huge).is_undefined());
     /// ```
-    pub(crate) fn scalar_add_scalar(&self, scalar: &Self) -> Self {
+    #[doc(hidden)]
+    pub fn scalar_add_scalar_vt(&self, scalar: &Self) -> Self {
         if self.is_normal() && scalar.is_normal() {
             // Magnitude comparison on the AMBIG=0 cyclic exponent: unsigned compare of the stored fields gives the correct cyclic-magnitude ordering directly (smallest unsigned = furthest "down" from +1.0 binade, largest = furthest "up"). The subsequent `wrapping_sub` is convention-independent — works on either signed or unsigned interpretation.
             let (big, small) = if self.exponent.into_unsigned() > scalar.exponent.into_unsigned() {

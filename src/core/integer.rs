@@ -277,6 +277,28 @@ pub trait WideOps: Sized + Copy {
     fn w_or(self, other: Self) -> Self;
     fn w_xor(self, other: Self) -> Self;
     fn w_not(self) -> Self;
+
+    // Constant-time forms (see core/ct.rs). Same results as the forms above at every input; the instructions executed do not depend on `self` or on the count. The defaults fall back to the forms above: a width that has not been given its own constant-time kernel yet says so by not overriding them.
+    #[inline]
+    fn w_shl_ct(self, n: isize) -> Self {
+        self.w_shl(n)
+    }
+    #[inline]
+    fn w_shr_ct(self, n: isize) -> Self {
+        self.w_shr(n)
+    }
+    #[inline]
+    fn w_shr_logical_ct(self, n: isize) -> Self {
+        self.w_shr_logical(n)
+    }
+    #[inline]
+    fn leading_same_ct(&self) -> isize {
+        self.leading_same()
+    }
+    #[inline]
+    fn w_leading_zeros_ct(&self) -> isize {
+        self.w_leading_zeros()
+    }
 }
 
 /// Restore the implicit sign bits into a wider type for arithmetic.
@@ -433,6 +455,47 @@ macro_rules! impl_wide_ops {
             #[inline]
             fn w_not(self) -> Self {
                 !self
+            }
+            // Total shifts with no branch on the count. Both directions are computed at the count's magnitude reduced into the width, and masks pick the direction and the past-the-width limit (0, or the sign fill for an arithmetic right shift).
+            #[inline]
+            fn w_shl_ct(self, n: isize) -> Self {
+                const BITS: isize = (core::mem::size_of::<$wide>() * 8) as isize;
+                let neg = n >> (isize::BITS - 1);
+                let a = (n ^ neg).wrapping_sub(neg);
+                // `a < 0` is isize::MIN, whose magnitude does not fit: it is past every width.
+                let big = crate::core::ct::mask((a >= BITS) | (a < 0));
+                let s = (a & (BITS - 1)) as u32;
+                let left = self.wrapping_shl(s) & !(big as $wide);
+                let fill = self >> (BITS - 1);
+                let right = (self.wrapping_shr(s) & !(big as $wide)) | (fill & (big as $wide));
+                (left & !(neg as $wide)) | (right & (neg as $wide))
+            }
+            #[inline]
+            fn w_shr_ct(self, n: isize) -> Self {
+                self.w_shl_ct(n.wrapping_neg())
+            }
+            #[inline]
+            fn w_shr_logical_ct(self, n: isize) -> Self {
+                const BITS: isize = (core::mem::size_of::<$wide>() * 8) as isize;
+                let neg = n >> (isize::BITS - 1);
+                let a = (n ^ neg).wrapping_sub(neg);
+                let big = crate::core::ct::mask((a >= BITS) | (a < 0));
+                let s = (a & (BITS - 1)) as u32;
+                let left = self.wrapping_shl(s);
+                let right = ((self as $uwide).wrapping_shr(s)) as $wide;
+                ((left & (neg as $wide)) | (right & !(neg as $wide))) & !(big as $wide)
+            }
+            #[inline]
+            fn leading_same_ct(&self) -> isize {
+                const BITS: isize = (core::mem::size_of::<$wide>() * 8) as isize;
+                // Folding the sign fill in turns the run of leading sign bits into a run of leading zeros.
+                let folded = (*self ^ (*self >> (BITS - 1))) as $uwide;
+                crate::core::ct::leading_zeros_128(folded as u128).wrapping_sub(128 - BITS)
+            }
+            #[inline]
+            fn w_leading_zeros_ct(&self) -> isize {
+                const BITS: isize = (core::mem::size_of::<$wide>() * 8) as isize;
+                crate::core::ct::leading_zeros_128((*self as $uwide) as u128).wrapping_sub(128 - BITS)
             }
         }
     };
