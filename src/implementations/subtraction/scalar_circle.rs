@@ -40,11 +40,20 @@ where
     /// ```rust
     /// use spirix::{Circle, CircleF6E4, Scalar, ScalarF6E4};
     ///
-    /// // Subtracting a Circle from a Scalar: 15 - (-5 + 4i) = 20 - 4i let a = Scalar::<i64, i16>::from(15_i64); let b = Circle::<i64, i16>::from((-5_i64, 4_i64)); let diff = a - b; assert!(diff.r() == 20_i64); assert!(diff.i() == -4_i64);
+    /// // Subtracting a Circle from a Scalar: 15 - (-5 + 4i) = 20 - 4i
+    /// let a = Scalar::<i64, i16>::from(15_i64);
+    /// let b = Circle::<i64, i16>::from((-5_i64, 4_i64));
+    /// let diff = a - b;
+    /// assert!(diff.r() == 20_i64);
+    /// assert!(diff.i() == -4_i64);
     ///
-    /// // Subtracting with Zero assert!(ScalarF6E4::ZERO - b == -b);
+    /// // Subtracting with Zero
+    /// assert!(ScalarF6E4::ZERO - b == -b);
     ///
-    /// // Subtraction with exploded values let huge: CircleF6E4 = CircleF6E4::MAX * 4_i64; assert!(huge.exploded()); assert!((a - huge).is_undefined());
+    /// // Subtraction with exploded values
+    /// let huge: CircleF6E4 = CircleF6E4::MAX * 4_i64;
+    /// assert!(huge.exploded());
+    /// assert!((a - huge).is_undefined());
     /// ```
     pub(crate) fn scalar_subtract_circle(&self, circle: &Circle<F, E>) -> Circle<F, E> {
         if self.is_normal() && circle.is_normal() {

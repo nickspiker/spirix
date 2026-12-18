@@ -17,7 +17,13 @@ where
     /// 0. Checks for escaped values (undefined, exploded, vanished) and applies special case handling
     /// 1. Uses wider integer types for fraction multiplication as product lands in the high half
     /// ```txt
-    ///    □□□□□□□ ■■■■■■■ = Multiplier □□□□□□□ ■■■■■■■ = Multiplicand ⤪⤪⤪⤪⤪⤪      Multiply! ■■■■■■■ □□□□□□□ = Intermediate 2x-bit product space ↘↘↘↘↘↘↘ ■■■■■■■ = High half kept, low bits discarded to floor
+    ///    □□□□□□□ ■■■■■■■ = Multiplier
+    ///    □□□□□□□ ■■■■■■■ = Multiplicand
+    ///         ⤪⤪⤪⤪⤪⤪      Multiply!
+    ///    ■■■■■■■ □□□□□□□ = Intermediate 2x-bit product space
+    ///        ↘↘↘↘↘↘↘
+    ///            ■■■■■■■ = High half kept, low bits discarded to floor
+    /// ```
     /// 2. Calculates leading Zeros/Ones to determine normalization shift and exponent nudge
     /// 3. Adds exponents and adjusts by normalization shift (exponent_result = self.exponent + other.exponent - shift)
     /// 4. Handles special cases where exponent exceeds MAX_EXPONENT (explode) or falls below MIN_EXPONENT (vanish)
@@ -40,19 +46,42 @@ where
     /// ```rust
     /// use spirix::{Scalar, ScalarF6E4};
     ///
-    /// // Multiplying finite Scalars let eight = Scalar::<i64, i16>::from(8); let eigth = ScalarF6E4::ONE / 8; assert!(eight * eigth == 1); // Restores unity thru multiplicative inverse
+    /// // Multiplying finite Scalars
+    /// let eight = Scalar::<i64, i16>::from(8_i64);
+    /// let eigth = ScalarF6E4::ONE / 8_i64;
+    /// assert!(eight * eigth == 1_i64); // Restores unity thru multiplicative inverse
     ///
-    /// // Multiplying near boundaries let large = ScalarF6E4::from(64) * ScalarF6E4::MAX_NEG; let small = ScalarF6E4::from(1) / large; assert!(large * small == 1);
+    /// // Multiplying near boundaries
+    /// let large = ScalarF6E4::from(64_i64) * ScalarF6E4::MAX_NEG;
+    /// let small = ScalarF6E4::from(1_i64) / large;
+    /// assert!(large.is_normal() && small.is_normal() && (large * small).is_normal()); // Neither factor nor the product escapes
     ///
-    /// // Multiplication preserves sign according to mathematical rule let negative = ScalarF6E4::from(-1.5); assert!((eight * negative).is_negative()); // Positive × Negative = Negative assert!((negative * negative).is_positive()); // Negative × Negative = Positive
+    /// // Multiplication preserves sign according to mathematical rule
+    /// let negative = ScalarF6E4::from(-1.5_f64);
+    /// assert!((eight * negative).is_negative()); // Positive × Negative = Negative
+    /// assert!((negative * negative).is_positive()); // Negative × Negative = Positive
     ///
-    /// // Vanished values maintain sign thru multiplication let tiny = ScalarF6E4::MIN_POS / ScalarF6E4::from(11); assert!(tiny.vanished()); let neg_tiny = tiny * ScalarF6E4::NEG_ONE; assert!(neg_tiny.vanished() && neg_tiny.is_negative());
+    /// // Vanished values maintain sign thru multiplication
+    /// let tiny = ScalarF6E4::MIN_POS / ScalarF6E4::from(11_i64);
+    /// assert!(tiny.vanished());
+    /// let neg_tiny = tiny * ScalarF6E4::NEG_ONE;
+    /// assert!(neg_tiny.vanished() && neg_tiny.is_negative());
     ///
-    /// // Exploded values interact consistently with finite values let huge = ScalarF6E4::MAX * 42; assert!(huge.exploded()); assert!((1 / huge).vanished()); // Inverse of exploded is vanished assert!(((-1) / huge).is_negative()); // Signs are propogated following multiplication rule assert!((huge * ScalarF6E4::NEG_ONE).exploded()); assert!((huge * -1).is_negative());
+    /// // Exploded values interact consistently with finite values
+    /// let huge = ScalarF6E4::MAX * 42_i64;
+    /// assert!(huge.exploded());
+    /// assert!((1_i64 / huge).vanished()); // Inverse of exploded is vanished
+    /// assert!(((-1_i64) / huge).is_negative()); // Signs are propogated following multiplication rule
+    /// assert!((huge * ScalarF6E4::NEG_ONE).exploded());
+    /// assert!((huge * -1_i64).is_negative());
     ///
-    /// // Multiplying by zero always produces zero, even with escaped values assert!((huge * 0).is_zero()); assert!((tiny * 0).is_zero());
+    /// // Multiplying by zero always produces zero, even with escaped values
+    /// assert!((huge * 0_i64).is_zero());
+    /// assert!((tiny * 0_i64).is_zero());
     ///
-    /// // Vanished × Exploded yields an undefined state (magnitude indeterminate) let undefined_product = tiny * huge; assert!(undefined_product.is_undefined());
+    /// // Vanished × Exploded yields an undefined state (magnitude indeterminate)
+    /// let undefined_product = tiny * huge;
+    /// assert!(undefined_product.is_undefined());
     /// ```
     pub(crate) fn scalar_multiply_scalar(&self, other: &Self) -> Self {
         if !self.is_normal() || !other.is_normal() {

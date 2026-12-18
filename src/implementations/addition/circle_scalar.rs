@@ -43,17 +43,33 @@ where
     /// ```rust
     /// use spirix::{Circle, CircleF5E3, Scalar, ScalarF5E3};
     ///
-    /// // Adding a Scalar to a Circle let a = Circle::<i32, i8>::from((3_i32, 4_i32)); let b = ScalarF5E3::from(5_i32); let sum = a + b; assert!(sum.r() == 8_i32); assert!(sum.i() == 4_i32);
+    /// // Adding a Scalar to a Circle
+    /// let a = Circle::<i32, i8>::from((3_i32, 4_i32));
+    /// let b = ScalarF5E3::from(5_i32);
+    /// let sum = a + b;
+    /// assert!(sum.r() == 8_i32);
+    /// assert!(sum.i() == 4_i32);
     ///
-    /// // Adding with Zero assert!(a + ScalarF5E3::ZERO == a);
+    /// // Adding with Zero
+    /// assert!(a + ScalarF5E3::ZERO == a);
     ///
-    /// // Adding with infinity stays infinite let infinity: ScalarF5E3 = ScalarF5E3::ONE / 0_i32; assert!((a + infinity).is_infinite());
+    /// // Adding with infinity stays infinite
+    /// let infinity: ScalarF5E3 = ScalarF5E3::ONE / 0_i32;
+    /// assert!((a + infinity).is_infinite());
     ///
-    /// // Addition with vanished values let tiny: ScalarF5E3 = ScalarF5E3::MIN_POS / 5_i32; assert!(tiny.vanished()); assert!((a + tiny) == a);
+    /// // Addition with vanished values
+    /// let tiny: ScalarF5E3 = ScalarF5E3::MIN_POS / 5_i32;
+    /// assert!(tiny.vanished());
+    /// assert!((a + tiny) == a);
     ///
-    /// // Addition with exploded values let huge: ScalarF5E3 = ScalarF5E3::MAX * 5_i32; assert!(huge.exploded()); assert!((a + huge).is_undefined());
+    /// // Addition with exploded values
+    /// let huge: ScalarF5E3 = ScalarF5E3::MAX * 5_i32;
+    /// assert!(huge.exploded());
+    /// assert!((a + huge).is_undefined());
     ///
-    /// // Adding two exploded values let huge_circle: CircleF5E3 = CircleF5E3::MAX * 3_i32; assert!((huge_circle + huge).is_undefined());
+    /// // Adding two exploded values
+    /// let huge_circle: CircleF5E3 = CircleF5E3::MAX * 3_i32;
+    /// assert!((huge_circle + huge).is_undefined());
     /// ```
     pub(crate) fn circle_add_scalar(&self, scalar: &Scalar<F, E>) -> Self {
         if self.is_normal() && scalar.is_normal() {

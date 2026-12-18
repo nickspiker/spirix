@@ -319,9 +319,13 @@ macro_rules! impl_from_int {
                 /// ```rust
                 /// use spirix::{Scalar, ScalarF5E3};
                 ///
-                /// // Conversion from various integer types let from_i32 = ScalarF5E3::from(42); let from_i64 = ScalarF5E3::from(9223372036854775807i64); let from_u8 = ScalarF5E3::from(255u8);
+                /// // Conversion from various integer types
+                /// let from_i32 = ScalarF5E3::from(42);
+                /// let from_i64 = ScalarF5E3::from(9223372036854775807i64);
+                /// let from_u8 = ScalarF5E3::from(255u8);
                 ///
-                /// let neg = ScalarF5E3::from(-42); assert!(neg.is_negative());
+                /// let neg = ScalarF5E3::from(-42);
+                /// assert!(neg.is_negative());
                 /// ```
                 ///
                 /// ## Conversion Process
@@ -415,9 +419,13 @@ macro_rules! impl_from_int {
                 /// ```rust
                 /// use spirix::{Scalar, ScalarF5E3};
                 ///
-                /// // Conversion from various integer types let from_i32 = ScalarF5E3::from(42); let from_i64 = ScalarF5E3::from(9223372036854775807i64); let from_u8 = ScalarF5E3::from(255u8);
+                /// // Conversion from various integer types
+                /// let from_i32 = ScalarF5E3::from(42);
+                /// let from_i64 = ScalarF5E3::from(9223372036854775807i64);
+                /// let from_u8 = ScalarF5E3::from(255u8);
                 ///
-                /// let neg = ScalarF5E3::from(-42); assert!(neg.is_negative());
+                /// let neg = ScalarF5E3::from(-42);
+                /// assert!(neg.is_negative());
                 /// ```
                 ///
                 /// ## Conversion Process
@@ -447,9 +455,13 @@ macro_rules! impl_from_int {
                 /// ```rust
                 /// use spirix::{Scalar, ScalarF5E3};
                 ///
-                /// // Conversion from various integer types let from_i32 = ScalarF5E3::from(42); let from_i64 = ScalarF5E3::from(9223372036854775807i64); let from_u8 = ScalarF5E3::from(255u8);
+                /// // Conversion from various integer types
+                /// let from_i32 = ScalarF5E3::from(42);
+                /// let from_i64 = ScalarF5E3::from(9223372036854775807i64);
+                /// let from_u8 = ScalarF5E3::from(255u8);
                 ///
-                /// let neg = ScalarF5E3::from(-42); assert!(neg.is_negative());
+                /// let neg = ScalarF5E3::from(-42);
+                /// assert!(neg.is_negative());
                 /// ```
                 ///
                 /// ## Conversion Process
@@ -487,9 +499,13 @@ macro_rules! impl_from_uint {
                 /// ```rust
                 /// use spirix::{Scalar, ScalarF5E3};
                 ///
-                /// // Conversion from various integer types let from_i32 = ScalarF5E3::from(42); let from_i64 = ScalarF5E3::from(9223372036854775807i64); let from_u8 = ScalarF5E3::from(255u8);
+                /// // Conversion from various integer types
+                /// let from_i32 = ScalarF5E3::from(42);
+                /// let from_i64 = ScalarF5E3::from(9223372036854775807i64);
+                /// let from_u8 = ScalarF5E3::from(255u8);
                 ///
-                /// let neg = ScalarF5E3::from(-42); assert!(neg.is_negative());
+                /// let neg = ScalarF5E3::from(-42);
+                /// assert!(neg.is_negative());
                 /// ```
                 ///
                 /// ## Conversion Process
@@ -542,9 +558,13 @@ macro_rules! impl_from_uint {
                 /// ```rust
                 /// use spirix::{Scalar, ScalarF5E3};
                 ///
-                /// // Conversion from various integer types let from_i32 = ScalarF5E3::from(42); let from_i64 = ScalarF5E3::from(9223372036854775807i64); let from_u8 = ScalarF5E3::from(255u8);
+                /// // Conversion from various integer types
+                /// let from_i32 = ScalarF5E3::from(42);
+                /// let from_i64 = ScalarF5E3::from(9223372036854775807i64);
+                /// let from_u8 = ScalarF5E3::from(255u8);
                 ///
-                /// let neg = ScalarF5E3::from(-42); assert!(neg.is_negative());
+                /// let neg = ScalarF5E3::from(-42);
+                /// assert!(neg.is_negative());
                 /// ```
                 ///
                 /// ## Conversion Process
@@ -574,9 +594,13 @@ macro_rules! impl_from_uint {
                 /// ```rust
                 /// use spirix::{Scalar, ScalarF5E3};
                 ///
-                /// // Conversion from various integer types let from_i32 = ScalarF5E3::from(42); let from_i64 = ScalarF5E3::from(9223372036854775807i64); let from_u8 = ScalarF5E3::from(255u8);
+                /// // Conversion from various integer types
+                /// let from_i32 = ScalarF5E3::from(42);
+                /// let from_i64 = ScalarF5E3::from(9223372036854775807i64);
+                /// let from_u8 = ScalarF5E3::from(255u8);
                 ///
-                /// let neg = ScalarF5E3::from(-42); assert!(neg.is_negative());
+                /// let neg = ScalarF5E3::from(-42);
+                /// assert!(neg.is_negative());
                 /// ```
                 ///
                 /// ## Conversion Process

@@ -18,9 +18,19 @@ where
     /// 0. Checks for and handle undefined states
     /// 1. Uses wider integer types for component multiplication:
     ///    ```text
-    ///    a   →         ■■■■■■■ = self.real c   →         ■■■■■■■ = scalar.fraction ⤪⤪⤪⤪⤪⤪ Multiply! a·c → ■■■■■■■ □□□□□□□ = Intermediate product for real part ↘↘↘↘↘↘↘ Real →        ■■■■■■■ = High bits kept for real component
+    ///    a   →         ■■■■■■■ = self.real
+    ///    c   →         ■■■■■■■ = scalar.fraction
+    ///                  ⤪⤪⤪⤪⤪⤪ Multiply!
+    ///    a·c → ■■■■■■■ □□□□□□□ = Intermediate product for real part
+    ///              ↘↘↘↘↘↘↘
+    ///    Real →        ■■■■■■■ = High bits kept for real component
     ///
-    ///    b   →         ■■■■■■■ = self.imaginary c   →         ■■■■■■■ = scalar.fraction ⤪⤪⤪⤪⤪⤪ Multiply! b·c → ■■■■■■■ □□□□□□□ = Intermediate product for imaginary part ↘↘↘↘↘↘↘ Imaginary →   ■■■■■■■ = High bits kept for imaginary component
+    ///    b   →         ■■■■■■■ = self.imaginary
+    ///    c   →         ■■■■■■■ = scalar.fraction
+    ///                  ⤪⤪⤪⤪⤪⤪ Multiply!
+    ///    b·c → ■■■■■■■ □□□□□□□ = Intermediate product for imaginary part
+    ///              ↘↘↘↘↘↘↘
+    ///    Imaginary →   ■■■■■■■ = High bits kept for imaginary component
     ///    ```
     /// 2. Calculates leading Zeros/Ones for both components to determine normalization shift
     /// 3. If normal, adds exponents and adjusts by normalization shift (exponent_result = self.exponent + scalar.exponent - shift)
@@ -43,15 +53,31 @@ where
     /// ```rust
     /// use spirix::{Circle, Scalar, CircleF6E4, ScalarF6E4};
     ///
-    /// // Basic multiplication - scales both components let z = Circle::<i64, i16>::from((3_i64, 4_i64)); let s = ScalarF6E4::from(2_i64); let result = z * s; assert!(result.r() == 6_i64); assert!(result.i() == 8_i64);
+    /// // Basic multiplication - scales both components
+    /// let z = Circle::<i64, i16>::from((3_i64, 4_i64));
+    /// let s = ScalarF6E4::from(2_i64);
+    /// let result = z * s;
+    /// assert!(result.r() == 6_i64);
+    /// assert!(result.i() == 8_i64);
     ///
-    /// // Multiplying by negative Scalar negates the Circle let neg = ScalarF6E4::from(-1_i64); let negated = z * neg; assert!(negated.r() == -3_i64); assert!(negated.i() == -4_i64);
+    /// // Multiplying by negative Scalar negates the Circle
+    /// let neg = ScalarF6E4::from(-1_i64);
+    /// let negated = z * neg;
+    /// assert!(negated.r() == -3_i64);
+    /// assert!(negated.i() == -4_i64);
     ///
-    /// // Multiplying by Zero produces Zero assert!((z * ScalarF6E4::ZERO).is_zero());
+    /// // Multiplying by Zero produces Zero
+    /// assert!((z * ScalarF6E4::ZERO).is_zero());
     ///
-    /// // Exploded values interact consistently with Scalars let huge: CircleF6E4 = CircleF6E4::MAX * 10_i64; assert!(huge.exploded()); let neg_huge = huge * ScalarF6E4::NEG_ONE; assert!(neg_huge.exploded());
+    /// // Exploded values interact consistently with Scalars
+    /// let huge: CircleF6E4 = CircleF6E4::MAX * 10_i64;
+    /// assert!(huge.exploded());
+    /// let neg_huge = huge * ScalarF6E4::NEG_ONE;
+    /// assert!(neg_huge.exploded());
     ///
-    /// // Undefined input stays undefined let undef: ScalarF6E4 = ScalarF6E4::ZERO / 0_i64; assert!((z * undef).is_undefined());
+    /// // Undefined input stays undefined
+    /// let undef: ScalarF6E4 = ScalarF6E4::ZERO / 0_i64;
+    /// assert!((z * undef).is_undefined());
     /// ```
     pub(crate) fn circle_multiply_scalar(&self, other: &Scalar<F, E>) -> Self {
         if self.is_normal() && other.is_normal() {

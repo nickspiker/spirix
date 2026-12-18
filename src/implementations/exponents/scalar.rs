@@ -451,11 +451,17 @@ where
     /// ```rust
     /// use spirix::{Scalar, ScalarF6E4};
     ///
-    /// // Basic exponential function: e^0 = 1 let zero = ScalarF6E4::ZERO; assert!(zero.exp() == 1_i64);
+    /// // Basic exponential function: e^0 = 1
+    /// let zero = ScalarF6E4::ZERO;
+    /// assert!(zero.exp() == 1_i64);
     ///
-    /// // Undefined input stays undefined let undef: ScalarF6E4 = ScalarF6E4::ZERO / 0_i64; assert!(undef.exp().is_undefined());
+    /// // Undefined input stays undefined
+    /// let undef: ScalarF6E4 = ScalarF6E4::ZERO / 0_i64;
+    /// assert!(undef.exp().is_undefined());
     ///
-    /// // Tiny values: e^tiny ≈ 1 let tiny_pos: ScalarF6E4 = ScalarF6E4::MIN_POS / 10_i64; assert!(tiny_pos.vanished() && tiny_pos.exp() == 1_i64);
+    /// // Tiny values: e^tiny ≈ 1
+    /// let tiny_pos: ScalarF6E4 = ScalarF6E4::MIN_POS / 10_i64;
+    /// assert!(tiny_pos.vanished() && tiny_pos.exp() == 1_i64);
     /// ```
     pub fn exp(&self) -> Self {
         if !self.is_normal() {
@@ -574,9 +580,13 @@ where
     /// ```rust
     /// use spirix::{Scalar, ScalarF6E4};
     ///
-    /// // 2^0 = 1 let zero = ScalarF6E4::ZERO; assert!(zero.powb() == 1_i64);
+    /// // 2^0 = 1
+    /// let zero = ScalarF6E4::ZERO;
+    /// assert!(zero.powb() == 1_i64);
     ///
-    /// // Undefined input → undefined output let undef: ScalarF6E4 = ScalarF6E4::ZERO / 0_i64; assert!(undef.powb().is_undefined());
+    /// // Undefined input → undefined output
+    /// let undef: ScalarF6E4 = ScalarF6E4::ZERO / 0_i64;
+    /// assert!(undef.powb().is_undefined());
     /// ```
     pub fn powb(&self) -> Self {
         (self * Self::LN_TWO).exp()

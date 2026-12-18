@@ -42,11 +42,22 @@ where
     /// ```ignore
     /// use spirix::{Circle, CircleF5E3};
     ///
-    /// // Normal Circle equality let z1 = CircleF5E3::from((3_i32, 4_i32)); let z2 = CircleF5E3::from((3_i32, 4_i32)); let z3 = CircleF5E3::from((4_i32, 3_i32)); assert!(z1 == z2); assert!(z1 != z3);
+    /// // Normal Circle equality
+    /// let z1 = CircleF5E3::from((3_i32, 4_i32));
+    /// let z2 = CircleF5E3::from((3_i32, 4_i32));
+    /// let z3 = CircleF5E3::from((4_i32, 3_i32));
+    /// assert!(z1 == z2);
+    /// assert!(z1 != z3);
     ///
-    /// // Zero equality let zero = CircleF5E3::from((0_i32, 0_i32)); assert!(zero == 0_i32);
+    /// // Zero equality
+    /// let zero = CircleF5E3::from((0_i32, 0_i32));
+    /// assert!(zero == 0_i32);
     ///
-    /// // Undefined values don't equal anything let normal = CircleF5E3::from((1_i32, 1_i32)); let undefined: CircleF5E3 = CircleF5E3::ZERO / 0_i32; assert!(!undefined.equals(&normal)); assert!(!undefined.equals(&undefined));
+    /// // Undefined values don't equal anything
+    /// let normal = CircleF5E3::from((1_i32, 1_i32));
+    /// let undefined: CircleF5E3 = CircleF5E3::ZERO / 0_i32;
+    /// assert!(!undefined.equals(&normal));
+    /// assert!(!undefined.equals(&undefined));
     /// ```
     pub(crate) fn equals(&self, other: &Circle<F, E>) -> bool {
         if self.is_normal() && other.is_normal() {
@@ -109,15 +120,28 @@ where
     /// # Examples
     ///
     /// ```ignore
-    /// use spirix::{Scalar, ScalarF5E3}; use core::cmp::Ordering;
+    /// use spirix::{Scalar, ScalarF5E3};
+    /// use core::cmp::Ordering;
     ///
-    /// let a = ScalarF5E3::from(42_i32); let b = ScalarF5E3::from(-17_i32); let zero = ScalarF5E3::ZERO;
+    /// let a = ScalarF5E3::from(42_i32);
+    /// let b = ScalarF5E3::from(-17_i32);
+    /// let zero = ScalarF5E3::ZERO;
     ///
-    /// // Normal value comparisons assert_eq!(a.compare(&b), Some(Ordering::Greater)); assert_eq!(b.compare(&zero), Some(Ordering::Less)); assert_eq!(a.compare(&a), Some(Ordering::Equal));
+    /// // Normal value comparisons
+    /// assert_eq!(a.compare(&b), Some(Ordering::Greater));
+    /// assert_eq!(b.compare(&zero), Some(Ordering::Less));
+    /// assert_eq!(a.compare(&a), Some(Ordering::Equal));
     ///
-    /// // Escaped value comparisons let pos_exploded: ScalarF5E3 = ScalarF5E3::MAX * 2_i32; let neg_exploded: ScalarF5E3 = ScalarF5E3::MIN * 2_i32; assert_eq!(pos_exploded.compare(&neg_exploded), Some(Ordering::Greater));
+    /// // Escaped value comparisons
+    /// let pos_exploded: ScalarF5E3 = ScalarF5E3::MAX * 2_i32;
+    /// let neg_exploded: ScalarF5E3 = ScalarF5E3::MIN * 2_i32;
+    /// assert_eq!(pos_exploded.compare(&neg_exploded), Some(Ordering::Greater));
     ///
-    /// // Unordered comparisons let infinity: ScalarF5E3 = ScalarF5E3::ONE / 0_i32; let undefined: ScalarF5E3 = ScalarF5E3::ZERO / 0_i32; assert_eq!(a.compare(&infinity), None); assert_eq!(a.compare(&undefined), None);
+    /// // Unordered comparisons
+    /// let infinity: ScalarF5E3 = ScalarF5E3::ONE / 0_i32;
+    /// let undefined: ScalarF5E3 = ScalarF5E3::ZERO / 0_i32;
+    /// assert_eq!(a.compare(&infinity), None);
+    /// assert_eq!(a.compare(&undefined), None);
     /// ```
     pub(crate) fn compare(&self, other: &Scalar<F, E>) -> Option<Ordering> {
         if self.is_normal() && other.is_normal() {
