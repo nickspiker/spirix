@@ -116,13 +116,24 @@ fn faults(name: &str, functions: &BTreeMap<String, Function>, depth: usize, out:
 }
 
 fn main() {
+    // The targets to check are the arguments, or all three with none given. The answer holds for the compiler that built the probes, so its version is printed with it.
+    let named: Vec<String> = std::env::args().skip(1).collect();
+    let targets: Vec<&str> = if named.is_empty() { TARGETS.to_vec() } else { named.iter().map(String::as_str).collect() };
+    let version = Command::new("rustc").arg("--version").output().expect("rustc");
+    print!("{}", String::from_utf8_lossy(&version.stdout));
     let mut failures = 0usize;
-    for target in TARGETS {
+    let mut unchecked: Vec<&str> = Vec::new();
+    for target in targets {
         let status = Command::new("cargo")
             .args(["rustc", "--release", "--lib", "--target", target, "--", "--emit", "asm"])
             .status()
             .expect("cargo");
-        assert!(status.success(), "build failed for {target}");
+        // A target that does not build here (not installed, most often) is reported and the rest are still checked.
+        if !status.success() {
+            println!("{target}\n  NOT CHECKED: the probes did not build (rustup target add {target})");
+            unchecked.push(target);
+            continue;
+        }
         let directory = format!("target/{target}/release/deps");
         let path = std::fs::read_dir(&directory)
             .expect("deps")
@@ -159,6 +170,10 @@ fn main() {
     }
     if failures > 0 {
         println!("{failures} probe(s) FAILED");
+        std::process::exit(1);
+    }
+    if !unchecked.is_empty() {
+        println!("probes pass where checked; NOT CHECKED: {}", unchecked.join(", "));
         std::process::exit(1);
     }
     println!("all probes pass");
