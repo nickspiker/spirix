@@ -1,6 +1,6 @@
 [package]
 name = "spirix"
-version = "0.2.2"
+version = "0.3.0"
 edition = "2021"
 description = "Two's complement floating-point arithmetic library"
 authors = ["Nick Spiker <fractaldecoder@proton.me>"]
@@ -36,8 +36,6 @@ default = ["alloc", "rand"]
 alloc = []
 rand = ["dep:rand"]
 prime = ["dep:num-prime"]
-# Constant-time arithmetic: the operators run the same instructions at every input (see src/core/ct.rs). Results are bit-identical with or without it.
-ct = []
 
 [dependencies]
 num-complex = { version = "0.4.6", default-features = false }

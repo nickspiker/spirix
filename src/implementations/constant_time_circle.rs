@@ -1,4 +1,4 @@
-//! Constant-time Circle arithmetic, and the switch between it and the variable-time kernels. Built the way constant_time.rs builds the Scalar kernels: the normal path's arithmetic on whatever bits arrive, every special outcome beside it, and a chain of mask selects in the reverse of the variable-time order of tests.
+//! Constant-time Circle arithmetic: the kernels behind `CtCircle`. Built the way constant_time.rs builds the Scalar kernels: the normal path's arithmetic on whatever bits arrive, every special outcome beside it, and a chain of mask selects in the reverse of the variable-time order of tests.
 
 use crate::core::ct::{divide_magnitudes, exponent_gap, isel, mask, sel, wsel, Mask};
 use crate::core::integer::*;
@@ -34,60 +34,6 @@ where
     Circle<F, E>: CircleConstants,
     Scalar<F, E>: ScalarConstants,
 {
-    // ───────────────────────────── The switch ─────────────────────────────
-
-    /// True where the constant-time kernels cover this rung: see `Scalar::CT_KERNEL`.
-    #[doc(hidden)]
-    pub const CT_KERNEL: bool = F::BITS <= 64 && E::BITS <= 64;
-
-    #[inline]
-    pub(crate) fn circle_add_circle(&self, other: &Self) -> Self {
-        #[cfg(feature = "ct")]
-        {
-            if Self::CT_KERNEL { self.circle_add_circle_ct(other) } else { self.circle_add_circle_vt(other) }
-        }
-        #[cfg(not(feature = "ct"))]
-        {
-            self.circle_add_circle_vt(other)
-        }
-    }
-
-    #[inline]
-    pub(crate) fn circle_subtract_circle(&self, other: &Self) -> Self {
-        #[cfg(feature = "ct")]
-        {
-            if Self::CT_KERNEL { self.circle_subtract_circle_ct(other) } else { self.circle_subtract_circle_vt(other) }
-        }
-        #[cfg(not(feature = "ct"))]
-        {
-            self.circle_subtract_circle_vt(other)
-        }
-    }
-
-    #[inline]
-    pub(crate) fn circle_multiply_circle(&self, other: &Self) -> Self {
-        #[cfg(feature = "ct")]
-        {
-            if Self::CT_KERNEL { self.circle_multiply_circle_ct(other) } else { self.circle_multiply_circle_vt(other) }
-        }
-        #[cfg(not(feature = "ct"))]
-        {
-            self.circle_multiply_circle_vt(other)
-        }
-    }
-
-    #[inline]
-    pub(crate) fn circle_negate(&mut self) {
-        #[cfg(feature = "ct")]
-        {
-            if Self::CT_KERNEL { self.circle_negate_ct() } else { self.circle_negate_vt() }
-        }
-        #[cfg(not(feature = "ct"))]
-        {
-            self.circle_negate_vt()
-        }
-    }
-
     // ───────────────────────────── Helpers ─────────────────────────────
 
     #[inline(always)]
@@ -113,7 +59,7 @@ where
 
     /// `a` where the mask is set, `b` where it is clear.
     #[inline(always)]
-    fn ct_pick(m: Mask, a: Self, b: Self) -> Self {
+    pub(crate) fn ct_pick(m: Mask, a: Self, b: Self) -> Self {
         Self {
             real: sel(m, a.real, b.real),
             imaginary: sel(m, a.imaginary, b.imaginary),
@@ -151,9 +97,8 @@ where
 
     // ───────────────────────────── Negation ─────────────────────────────
 
-    #[doc(hidden)]
     #[inline]
-    pub fn circle_negate_ct(&mut self) {
+    pub(crate) fn circle_negate_ct(&mut self) {
         let class = self.ct_class();
         let fb = Self::fraction_bits();
         let (real, imaginary, exponent) = (self.real, self.imaginary, self.exponent);
@@ -270,9 +215,8 @@ where
         Self::ct_pick(both_zero, Self::ZERO, settled)
     }
 
-    #[doc(hidden)]
     #[inline]
-    pub fn circle_add_circle_ct(&self, other: &Self) -> Self {
+    pub(crate) fn circle_add_circle_ct(&self, other: &Self) -> Self {
         let a = self.ct_class();
         let b = other.ct_class();
         let core = self.ct_sum_core(other, false);
@@ -300,9 +244,8 @@ where
     }
 
 
-    #[doc(hidden)]
     #[inline]
-    pub fn circle_subtract_circle_ct(&self, other: &Self) -> Self {
+    pub(crate) fn circle_subtract_circle_ct(&self, other: &Self) -> Self {
         let a = self.ct_class();
         let b = other.ct_class();
         let core = self.ct_sum_core(other, true);
@@ -333,9 +276,8 @@ where
 
     // ───────────────────────────── Multiplication ─────────────────────────────
 
-    #[doc(hidden)]
     #[inline]
-    pub fn circle_multiply_circle_ct(&self, other: &Self) -> Self {
+    pub(crate) fn circle_multiply_circle_ct(&self, other: &Self) -> Self {
         let a = self.ct_class();
         let b = other.ct_class();
         let fb = Self::fraction_bits();
@@ -387,18 +329,6 @@ where
     Circle<F, E>: CircleConstants,
     Scalar<F, E>: ScalarConstants,
 {
-    #[inline]
-    pub(crate) fn circle_divide_circle(&self, other: &Self) -> Self {
-        #[cfg(feature = "ct")]
-        {
-            if Self::CT_KERNEL { self.circle_divide_circle_ct(other) } else { self.circle_divide_circle_vt(other) }
-        }
-        #[cfg(not(feature = "ct"))]
-        {
-            self.circle_divide_circle_vt(other)
-        }
-    }
-
     /// A fraction pair raised until its larger component is canonical, with the count of places it was raised, and the mask of a pair that is zero in both components.
     #[inline(always)]
     fn ct_canonical_pair(real: F, imaginary: F) -> (F, F, isize, Mask) {
@@ -410,9 +340,8 @@ where
 
     // ───────────────────────────── Division ─────────────────────────────
 
-    #[doc(hidden)]
     #[inline]
-    pub fn circle_divide_circle_ct(&self, other: &Self) -> Self {
+    pub(crate) fn circle_divide_circle_ct(&self, other: &Self) -> Self {
         let a = self.ct_class();
         let b = other.ct_class();
         let both_normal = a.normal & b.normal;

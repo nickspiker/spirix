@@ -9,7 +9,7 @@ publish = false
 path = "src/probes.rs"
 
 [dependencies]
-spirix = { path = "../..", default-features = false, features = ["ct"] }
+spirix = { path = "../..", default-features = false }
 
 [profile.release]
 opt-level = 3

@@ -63,8 +63,7 @@ where
     ///
     /// // Vanished × Exploded yields an undefined state let undefined_product = tiny * huge; assert!(undefined_product.is_undefined());
     /// ```
-    #[doc(hidden)]
-    pub fn circle_multiply_circle_vt(&self, other: &Self) -> Self {
+    pub(crate) fn circle_multiply_circle(&self, other: &Self) -> Self {
         if self.is_normal() && other.is_normal() {
             // AMBIG=0 native unified pipeline. N1 inflation = sign_extend. Complex multiplication: (a + bi)(c + di) = (ac - bd) + (ad + bc)i. The >> 1 on each w_mul keeps the result in wide range (max |a|, |b|, |c|, |d| ~ 2^(FRAC-1), so a*c ~ 2^(2FRAC-2); after >>1 ~ 2^(2FRAC-3); sum/diff stays in wide).
             let a = self.real.sign_extend();

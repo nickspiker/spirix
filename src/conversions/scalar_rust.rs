@@ -229,10 +229,6 @@ macro_rules! impl_into_int {
     Scalar<F, E>: ScalarConstants,
 {
 fn into(self) -> $i {
-    #[cfg(feature = "ct")]
-    if Scalar::<F, E>::CT_KERNEL {
-        return self.ct_to_integer();
-    }
     // Non-normal values: handle escape classes explicitly.
     if !self.is_normal() {
         if self.is_undefined() { return 0; }
@@ -280,10 +276,6 @@ macro_rules! impl_into_uint {
     Scalar<F, E>: ScalarConstants,
 {
     fn into(self) -> $u {
-        #[cfg(feature = "ct")]
-        if Scalar::<F, E>::CT_KERNEL {
-            return self.ct_to_integer();
-        }
         if self.is_negative() {
             return 0;
         }

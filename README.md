@@ -836,11 +836,38 @@ Spirix tracks the cause of undefined operations with specific bit patterns:
 
 These undefined states propagate thru operations, preserving the first cause of the undefined condition.
 
+## Constant-Time Types
+
+`CtScalar` and `CtCircle` are for arithmetic on secrets. One holds the same bits as its `Scalar` or `Circle` and every operation returns the same bits; what differs is that each operation runs the same instructions whatever its operands are, of any class, so its timing and its path thru the code say nothing about the values.
+
+```rust
+use spirix::{CtScalar, CtScalarF6E4, ScalarF6E4};
+
+let key = CtScalarF6E4::new(ScalarF6E4::from(3_i32));   // into constant-time handling
+let scaled = key * CtScalarF6E4::from(7_i32) + CtScalarF6E4::ONE;
+let smaller = CtScalar::select(key.ct_lt(scaled), key, scaled); // a choice without a branch
+assert!(scaled.expose() == 22_i32);                    // and out of it, where that is allowed
+assert!(smaller.expose() == 3_i32);
+```
+
+The type is the boundary. `new` (or `From`) takes a value in and `expose` takes it out, and both are visible where they happen. Comparisons answer with a `CtMask`, which `select` uses to choose between values; a `bool` comes only from `CtMask::expose`. `Debug` prints no part of a value, and there is no `Display`.
+
+Covered, for a fraction and an exponent of 64 bits or fewer (`CtScalarF3E3`…`CtScalarF6E6`, `CtCircleF3E3`…`CtCircleF6E6`):
+
+- `CtScalar`: `+`, `-`, `*`, `/`, unary `-`, `square`, `sqrt`, `floor`, `ceil`, `round`, `ct_eq`, `ct_lt`, `ct_gt`, `ct_le`, `ct_ge`, `ct_unordered`, `select`, and conversion from and to every primitive integer.
+- `CtCircle`: `+`, `-`, `*`, `/` and unary `-` with another `CtCircle`, and `select`.
+
+Everything else is not a method of these types, so reaching for it on a secret is a compile error: the transcendental functions, `min`/`max`/`clamp`/`frac`, the IEEE float conversions, operations mixing a Circle with a Scalar, and the other Circle functions. The rungs with a 128-bit or wider field have no constant-time types at all.
+
+It costs: on `F6E4`, about 2× for add, 3× for multiply and 6× for divide against the ordinary operators.
+
+What stands behind the claim: `tests/constant_time.rs` holds these types to the ordinary ones bit for bit, and `tools/ct_check` (in the repository, not the published crate) compiles each covered operation for x86-64, macOS arm64 and Android arm64 and fails on a conditional branch, a hardware divide or a call out of the checked code. That is a check of one compiler's output, not a proof and not an audit; these types have had no independent review.
+
 ## Cargo Features
 
 ```toml
 [dependencies]
-spirix = "0.2.2"
+spirix = "0.3.0"
 ```
 
 The crate is `no_std`. Three features:

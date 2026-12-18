@@ -1,5 +1,6 @@
 pub mod circle;
 pub mod circle_aliases;
+pub mod constant_time;
 pub(crate) mod ct;
 pub mod int;
 pub mod integer;

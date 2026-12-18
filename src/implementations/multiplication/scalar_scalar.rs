@@ -54,8 +54,7 @@ where
     ///
     /// // Vanished × Exploded yields an undefined state (magnitude indeterminate) let undefined_product = tiny * huge; assert!(undefined_product.is_undefined());
     /// ```
-    #[doc(hidden)]
-    pub fn scalar_multiply_scalar_vt(&self, other: &Self) -> Self {
+    pub(crate) fn scalar_multiply_scalar(&self, other: &Self) -> Self {
         if !self.is_normal() || !other.is_normal() {
             if self.is_undefined() {
                 return *self;

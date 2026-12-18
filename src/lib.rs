@@ -331,6 +331,8 @@ pub use crate::core::{
     circle::Circle,
     // Type aliases
     circle_aliases::*,
+    // Constant-time types
+    constant_time::*,
     // Core traits
     int::{Int, UInt, F8, F9, FA, FB, FC},
     integer::Integer,

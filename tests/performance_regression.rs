@@ -330,14 +330,12 @@ fn test_comparison_with_native_floats() {
     }
     let spirix_add_time = start.elapsed();
 
-    // Spirix should be at most 50x slower than native (allowing for additional features). The constant-time kernel computes every outcome of an addition and selects one, about twice the work, so under `ct` the bound is four times as wide.
-    let limit = if cfg!(feature = "ct") { 200.0 } else { 50.0 };
+    // Spirix should be at most 50x slower than native (allowing for additional features)
     let slowdown = spirix_add_time.as_nanos() as f64 / native_add_time.as_nanos() as f64;
     assert!(
-        slowdown < limit,
-        "Spirix addition is {}x slower than native f32 (should be < {}x)",
-        slowdown,
-        limit
+        slowdown < 50.0,
+        "Spirix addition is {}x slower than native f32 (should be < 50x)",
+        slowdown
     );
 
     println!(

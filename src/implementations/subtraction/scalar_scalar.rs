@@ -52,8 +52,7 @@ where
     ///
     /// // Subtracting two exploded Scalars assert!((huge - huge).is_undefined());
     /// ```
-    #[doc(hidden)]
-    pub fn scalar_subtract_scalar_vt(&self, scalar: &Self) -> Self {
+    pub(crate) fn scalar_subtract_scalar(&self, scalar: &Self) -> Self {
         if !self.is_normal() || !scalar.is_normal() {
             if self.is_undefined() {
                 return *self;

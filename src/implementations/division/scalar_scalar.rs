@@ -8,8 +8,7 @@ impl<F: Integer, E: Integer> Scalar<F, E>
 where
     Scalar<F, E>: ScalarConstants,
 {
-    #[doc(hidden)]
-    pub fn scalar_divide_scalar_vt(&self, other: &Self) -> Self {
+    pub(crate) fn scalar_divide_scalar(&self, other: &Self) -> Self {
         if !self.is_normal() || !other.is_normal() {
             if self.is_undefined() {
                 return *self;

@@ -44,7 +44,7 @@ dependencies = [
 
 [[package]]
 name = "spirix"
-version = "0.2.2"
+version = "0.3.0"
 dependencies = [
  "num-complex",
  "num-integer",

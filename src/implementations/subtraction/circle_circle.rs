@@ -53,8 +53,7 @@ where
     ///
     /// // Subtracting two exploded Circles assert!((huge - huge).is_undefined());
     /// ```
-    #[doc(hidden)]
-    pub fn circle_subtract_circle_vt(&self, circle: &Circle<F, E>) -> Circle<F, E> {
+    pub(crate) fn circle_subtract_circle(&self, circle: &Circle<F, E>) -> Circle<F, E> {
         if self.is_normal() && circle.is_normal() {
             // AMBIG=0 native: dominance via unsigned-cyclic compare. self_is_big tracks the subtraction order so the wide sub produces the right sign.
             let self_is_big = self.exponent.into_unsigned() > circle.exponent.into_unsigned();

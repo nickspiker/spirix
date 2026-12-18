@@ -1,8 +1,8 @@
-//! Constant-time Scalar arithmetic, and the switch between it and the variable-time kernels.
+//! Constant-time Scalar arithmetic: the kernels behind `CtScalar` (src/core/constant_time.rs).
 //!
-//! Each `*_ct` function returns exactly the bits its `*_vt` twin returns, for every class of operand, and runs the same instructions at every input. The feature `ct` makes the operators use them.
+//! Each `*_ct` function returns exactly the bits the ordinary operation returns, for every class of operand, and runs the same instructions at every input.
 //!
-//! The shape is the same in every one: the arithmetic of the normal path runs on whatever bits arrive (a non-normal operand gives it garbage, harmlessly: every step is a wrapping operation or a total shift), the outcome of every special case is formed beside it, and the result is picked by a chain of mask selects written in the reverse of the variable-time function's order of tests, so that the earliest test wins exactly as its early return does.
+//! The shape is the same in every one: the arithmetic of the normal path runs on whatever bits arrive (a non-normal operand gives it garbage, harmlessly: every step is a wrapping operation or a total shift), the outcome of every special case is formed beside it, and the result is picked by a chain of mask selects written in the reverse of the ordinary function's order of tests, so that the earliest test wins exactly as its early return does.
 //!
 //! One kind of bit pattern is outside the guarantee of identical bits: an ambiguous exponent over a fraction whose top eight bits are uniform but which is neither Zero nor Infinity. No operation produces it.
 
@@ -10,7 +10,6 @@ use crate::core::ct::{divide_magnitudes, exponent_gap, isel, mask, sel, wsel, Ma
 use crate::core::integer::*;
 use crate::core::undefined::*;
 use crate::{Integer, Scalar, ScalarConstants};
-use core::cmp::Ordering;
 
 /// The class of a Scalar as masks.
 struct Class {
@@ -32,100 +31,6 @@ impl<F: Integer, E: Integer> Scalar<F, E>
 where
     Scalar<F, E>: ScalarConstants,
 {
-    // ───────────────────────────── The switch ─────────────────────────────
-
-    /// True where the constant-time kernels cover this rung: fraction and exponent of 64 bits or fewer, whose double-width workspaces are primitive integers. The limb rungs (a 128-bit field or wider) do not have a constant-time limb kernel yet and keep the variable-time one under `ct`.
-    #[doc(hidden)]
-    pub const CT_KERNEL: bool = F::BITS <= 64 && E::BITS <= 64;
-
-    #[inline]
-    pub(crate) fn scalar_add_scalar(&self, other: &Self) -> Self {
-        #[cfg(feature = "ct")]
-        {
-            if Self::CT_KERNEL { self.scalar_add_scalar_ct(other) } else { self.scalar_add_scalar_vt(other) }
-        }
-        #[cfg(not(feature = "ct"))]
-        {
-            self.scalar_add_scalar_vt(other)
-        }
-    }
-
-    #[inline]
-    pub(crate) fn scalar_subtract_scalar(&self, other: &Self) -> Self {
-        #[cfg(feature = "ct")]
-        {
-            if Self::CT_KERNEL { self.scalar_subtract_scalar_ct(other) } else { self.scalar_subtract_scalar_vt(other) }
-        }
-        #[cfg(not(feature = "ct"))]
-        {
-            self.scalar_subtract_scalar_vt(other)
-        }
-    }
-
-    #[inline]
-    pub(crate) fn scalar_multiply_scalar(&self, other: &Self) -> Self {
-        #[cfg(feature = "ct")]
-        {
-            if Self::CT_KERNEL { self.scalar_multiply_scalar_ct(other) } else { self.scalar_multiply_scalar_vt(other) }
-        }
-        #[cfg(not(feature = "ct"))]
-        {
-            self.scalar_multiply_scalar_vt(other)
-        }
-    }
-
-    #[inline]
-    pub(crate) fn scalar_divide_scalar(&self, other: &Self) -> Self {
-        #[cfg(feature = "ct")]
-        {
-            if Self::CT_KERNEL { self.scalar_divide_scalar_ct(other) } else { self.scalar_divide_scalar_vt(other) }
-        }
-        #[cfg(not(feature = "ct"))]
-        {
-            self.scalar_divide_scalar_vt(other)
-        }
-    }
-
-    #[inline]
-    pub(crate) fn scalar_negate(&mut self) {
-        #[cfg(feature = "ct")]
-        {
-            if Self::CT_KERNEL { self.scalar_negate_ct() } else { self.scalar_negate_vt() }
-        }
-        #[cfg(not(feature = "ct"))]
-        {
-            self.scalar_negate_vt()
-        }
-    }
-
-    /// Squares this Scalar. Same result as `self * self` except where the square vanishes, which gives the canonical positive vanished value.
-    #[inline]
-    pub fn square(&self) -> Self {
-        #[cfg(feature = "ct")]
-        {
-            if Self::CT_KERNEL { self.square_ct() } else { self.square_vt() }
-        }
-        #[cfg(not(feature = "ct"))]
-        {
-            self.square_vt()
-        }
-    }
-
-    /// Square root: the floor of the exact root, to the last bit of the fraction.
-    #[inline]
-    pub fn sqrt(&self) -> Self {
-        #[cfg(feature = "ct")]
-        {
-            if Self::CT_KERNEL { self.sqrt_ct() } else { self.sqrt_vt() }
-        }
-        #[cfg(not(feature = "ct"))]
-        {
-            self.sqrt_vt()
-        }
-    }
-
-    // ───────────────────────────── Helpers ─────────────────────────────
-
     #[inline(always)]
     fn ct_class(&self) -> Class {
         let normal = mask(self.exponent != Self::ambiguous_exponent());
@@ -151,7 +56,7 @@ where
 
     /// `a` where the mask is set, `b` where it is clear.
     #[inline(always)]
-    fn ct_pick(m: Mask, a: Self, b: Self) -> Self {
+    pub(crate) fn ct_pick(m: Mask, a: Self, b: Self) -> Self {
         Self {
             fraction: sel(m, a.fraction, b.fraction),
             exponent: sel(m, a.exponent, b.exponent),
@@ -173,9 +78,8 @@ where
 
     // ───────────────────────────── Negation ─────────────────────────────
 
-    #[doc(hidden)]
     #[inline]
-    pub fn scalar_negate_ct(&mut self) {
+    pub(crate) fn scalar_negate_ct(&mut self) {
         let class = self.ct_class();
         let fraction = self.fraction;
         let exponent = self.exponent;
@@ -265,9 +169,8 @@ where
         out
     }
 
-    #[doc(hidden)]
     #[inline]
-    pub fn scalar_add_scalar_ct(&self, other: &Self) -> Self {
+    pub(crate) fn scalar_add_scalar_ct(&self, other: &Self) -> Self {
         let a = self.ct_class();
         let b = other.ct_class();
         let core = self.ct_sum_core(other, false);
@@ -294,9 +197,8 @@ where
         Self::ct_pick(a.normal & b.normal, core, out)
     }
 
-    #[doc(hidden)]
     #[inline]
-    pub fn scalar_subtract_scalar_ct(&self, other: &Self) -> Self {
+    pub(crate) fn scalar_subtract_scalar_ct(&self, other: &Self) -> Self {
         let a = self.ct_class();
         let b = other.ct_class();
         let core = self.ct_sum_core(other, true);
@@ -406,24 +308,21 @@ where
         (Self::ct_pick(both_normal, main, out), both_normal & under & !over)
     }
 
-    #[doc(hidden)]
     #[inline]
-    pub fn scalar_multiply_scalar_ct(&self, other: &Self) -> Self {
+    pub(crate) fn scalar_multiply_scalar_ct(&self, other: &Self) -> Self {
         self.ct_product(other).0
     }
 
-    #[doc(hidden)]
     #[inline]
-    pub fn square_ct(&self) -> Self {
+    pub(crate) fn square_ct(&self) -> Self {
         let (product, vanished) = self.ct_product(self);
         Self::ct_pick(vanished, Self::ct_escaped(Self::pos_one_vanished()), product)
     }
 
     // ───────────────────────────── Division ─────────────────────────────
 
-    #[doc(hidden)]
     #[inline]
-    pub fn scalar_divide_scalar_ct(&self, other: &Self) -> Self {
+    pub(crate) fn scalar_divide_scalar_ct(&self, other: &Self) -> Self {
         let a = self.ct_class();
         let b = other.ct_class();
         let fb = Self::fraction_bits();
@@ -500,9 +399,8 @@ where
 
     // ───────────────────────────── Square root ─────────────────────────────
 
-    #[doc(hidden)]
     #[inline]
-    pub fn sqrt_ct(&self) -> Self {
+    pub(crate) fn sqrt_ct(&self) -> Self {
         let class = self.ct_class();
         let fb = Self::fraction_bits();
         let wide_zero = F::zero().sign_extend();
@@ -544,17 +442,6 @@ where
     }
 }
 
-/// An ordering as a code: -1 less, 0 equal, 1 greater, 2 unordered.
-#[inline(always)]
-fn ordering(code: isize) -> Option<Ordering> {
-    match code {
-        -1 => Some(Ordering::Less),
-        0 => Some(Ordering::Equal),
-        1 => Some(Ordering::Greater),
-        _ => None,
-    }
-}
-
 /// -1, 0 or 1 as `a` is below, equal to or above `b`, both read unsigned.
 #[inline(always)]
 fn unsigned_order<T: FullInt>(a: T, b: T) -> isize {
@@ -567,64 +454,11 @@ impl<F: Integer, E: Integer> Scalar<F, E>
 where
     Scalar<F, E>: ScalarConstants,
 {
-    // ───────────────────────────── The switch, continued ─────────────────────────────
-
-    #[inline]
-    pub(crate) fn compare(&self, other: &Self) -> Option<Ordering> {
-        #[cfg(feature = "ct")]
-        {
-            if Self::CT_KERNEL { self.compare_ct(other) } else { self.compare_vt(other) }
-        }
-        #[cfg(not(feature = "ct"))]
-        {
-            self.compare_vt(other)
-        }
-    }
-
-    /// The largest integer Scalar not above this value. A vanished value floors to Zero or to -1 by its sign; the other non-normal classes are returned as they are.
-    #[inline]
-    pub fn floor(&self) -> Self {
-        #[cfg(feature = "ct")]
-        {
-            if Self::CT_KERNEL { self.floor_ct() } else { self.floor_vt() }
-        }
-        #[cfg(not(feature = "ct"))]
-        {
-            self.floor_vt()
-        }
-    }
-
-    /// The smallest integer Scalar not below this value.
-    #[inline]
-    pub fn ceil(&self) -> Self {
-        #[cfg(feature = "ct")]
-        {
-            if Self::CT_KERNEL { self.ceil_ct() } else { self.ceil_vt() }
-        }
-        #[cfg(not(feature = "ct"))]
-        {
-            self.ceil_vt()
-        }
-    }
-
-    /// The nearest integer Scalar, a tie going to the even one.
-    #[inline]
-    pub fn round(&self) -> Self {
-        #[cfg(feature = "ct")]
-        {
-            if Self::CT_KERNEL { self.round_ct() } else { self.round_vt() }
-        }
-        #[cfg(not(feature = "ct"))]
-        {
-            self.round_vt()
-        }
-    }
-
     // ───────────────────────────── Comparison ─────────────────────────────
 
-    #[doc(hidden)]
     #[inline]
-    pub fn compare_ct(&self, other: &Self) -> Option<Ordering> {
+    /// The order of two Scalars as a code: -1 less, 0 equal, 1 greater, 2 unordered. The same answer as the variable-time comparison, whose `None` is the 2.
+    pub(crate) fn ct_order(&self, other: &Self) -> isize {
         let a = self.ct_class();
         let b = other.ct_class();
 
@@ -650,7 +484,7 @@ where
         code = isel(a.zero, isel(b.positive, -1, 1), code);
         code = isel(a.zero & b.zero, 0, code);
         code = isel(a.undefined | a.infinite | b.undefined | b.infinite, 2, code);
-        ordering(isel(a.normal & b.normal, normal, code))
+        isel(a.normal & b.normal, normal, code)
     }
 
     // ───────────────────────────── Rounding to an integer ─────────────────────────────
@@ -668,9 +502,8 @@ where
         )
     }
 
-    #[doc(hidden)]
     #[inline]
-    pub fn floor_ct(&self) -> Self {
+    pub(crate) fn floor_ct(&self) -> Self {
         let class = self.ct_class();
         let fb = Self::fraction_bits();
         let k = self.ct_logical_exponent();
@@ -689,17 +522,15 @@ where
         Self::ct_pick(class.normal, normal, escaped)
     }
 
-    #[doc(hidden)]
     #[inline]
-    pub fn ceil_ct(&self) -> Self {
+    pub(crate) fn ceil_ct(&self) -> Self {
         let floor = self.floor_ct();
         let whole = mask(floor.fraction == self.fraction) & mask(floor.exponent == self.exponent);
         Self::ct_pick(whole, floor, floor.scalar_add_scalar_ct(&Self::ONE))
     }
 
-    #[doc(hidden)]
     #[inline]
-    pub fn round_ct(&self) -> Self {
+    pub(crate) fn round_ct(&self) -> Self {
         let class = self.ct_class();
         let fb = Self::fraction_bits();
         let e = self.ct_logical_exponent();
@@ -731,9 +562,8 @@ where
     // ───────────────────────────── Integers in and out ─────────────────────────────
 
     /// The Scalar of an integer given as magnitude and sign: the magnitude's top bits, truncated to the fraction. `is_min` marks the most negative value of a signed source of `bits` bits, which the variable-time conversion answers on its own terms.
-    #[doc(hidden)]
     #[inline]
-    pub fn ct_from_integer(magnitude: u128, negative: bool, is_min: bool, bits: isize) -> Self {
+    pub(crate) fn ct_from_integer(magnitude: u128, negative: bool, is_min: bool, bits: isize) -> Self {
         let fb = Self::fraction_bits();
         let negative = mask(negative);
         let largest: isize = E::max_value().saturate();
@@ -786,9 +616,8 @@ where
     }
 
     /// This Scalar as an integer: the floor of a value in range, the nearest end of the range past it.
-    #[doc(hidden)]
     #[inline]
-    pub fn ct_to_integer<T: FullInt>(&self) -> T {
+    pub(crate) fn ct_to_integer<T: FullInt>(&self) -> T {
         let class = self.ct_class();
         let fb = Self::fraction_bits();
         let target_bits = T::BITS as isize;

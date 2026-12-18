@@ -1,4 +1,4 @@
-//! The constant-time kernels against the variable-time ones: identical bits for every class of operand.
+//! `CtScalar` and `CtCircle` against `Scalar` and `Circle`: identical bits from every covered operation, for every class of operand.
 //!
 //! F3E3 is swept exhaustively in the fraction (all 256 patterns, so every class and every undefined code) across the exponents at the cycle's ends and middle. The wider rungs are sampled, weighted toward the patterns where the paths diverge: unit fractions, equal and adjacent exponents, the ambiguous exponent, the ends of the range.
 
@@ -22,16 +22,28 @@ macro_rules! check_pair {
     ($a:expr, $b:expr) => {{
         let (a, b) = ($a, $b);
         let pairs = [
-            ("add", a.scalar_add_scalar_vt(&b), a.scalar_add_scalar_ct(&b)),
-            ("subtract", a.scalar_subtract_scalar_vt(&b), a.scalar_subtract_scalar_ct(&b)),
-            ("multiply", a.scalar_multiply_scalar_vt(&b), a.scalar_multiply_scalar_ct(&b)),
-            ("divide", a.scalar_divide_scalar_vt(&b), a.scalar_divide_scalar_ct(&b)),
+            ("add", a + b, (CtScalar::new(a) + CtScalar::new(b)).expose()),
+            ("subtract", a - b, (CtScalar::new(a) - CtScalar::new(b)).expose()),
+            ("multiply", a * b, (CtScalar::new(a) * CtScalar::new(b)).expose()),
+            ("divide", a / b, (CtScalar::new(a) / CtScalar::new(b)).expose()),
         ];
-        assert!(
-            a.compare_vt(&b) == a.compare_ct(&b),
-            "compare: a = ({:#x}, {:#x}), b = ({:#x}, {:#x}): vt = {:?}, ct = {:?}",
-            a.fraction, a.exponent, b.fraction, b.exponent, a.compare_vt(&b), a.compare_ct(&b)
-        );
+        let (ca, cb) = (CtScalar::new(a), CtScalar::new(b));
+        let order = a.partial_cmp(&b);
+        let comparisons = [
+            ("eq", a == b, ca.ct_eq(cb)),
+            ("lt", a < b, ca.ct_lt(cb)),
+            ("gt", a > b, ca.ct_gt(cb)),
+            ("le", a <= b, ca.ct_le(cb)),
+            ("ge", a >= b, ca.ct_ge(cb)),
+            ("unordered", order.is_none(), ca.ct_unordered(cb)),
+        ];
+        for (name, plain, ct) in comparisons {
+            assert!(
+                plain == ct.expose(),
+                "{name}: a = ({:#x}, {:#x}), b = ({:#x}, {:#x}): plain = {plain}, ct = {}, order = {order:?}",
+                a.fraction, a.exponent, b.fraction, b.exponent, ct.expose()
+            );
+        }
         for (name, vt, ct) in pairs {
             assert!(
                 vt.fraction == ct.fraction && vt.exponent == ct.exponent,
@@ -42,13 +54,12 @@ macro_rules! check_pair {
     }};
 }
 
-// The integer conversions have no separate variable-time entry point: the public conversion is the variable-time one when the feature is off, which is the build that makes this a comparison of the two kernels.
 macro_rules! check_to_integers {
-    ($a:expr, $($t:ty),*) => {{
+    ($a:expr, $($t:ty, $to:ident);*) => {{
         let a = $a;
         $(
             let public: $t = a.into();
-            let ct: $t = a.ct_to_integer();
+            let ct: $t = CtScalar::new(a).$to();
             assert!(
                 public == ct,
                 "to {}: a = ({:#x}, {:#x}): public = {:#x}, ct = {:#x}",
@@ -61,18 +72,15 @@ macro_rules! check_to_integers {
 macro_rules! check_one {
     ($a:expr) => {{
         let a = $a;
-        check_to_integers!(a, i8, i16, i32, i64, i128, isize, u8, u16, u32, u64, u128, usize);
-        let mut negated_vt = a;
-        negated_vt.scalar_negate_vt();
-        let mut negated_ct = a;
-        negated_ct.scalar_negate_ct();
+        check_to_integers!(a, i8, to_i8; i16, to_i16; i32, to_i32; i64, to_i64; i128, to_i128; isize, to_isize; u8, to_u8; u16, to_u16; u32, to_u32; u64, to_u64; u128, to_u128; usize, to_usize);
+        let secret = CtScalar::new(a);
         let singles = [
-            ("negate", negated_vt, negated_ct),
-            ("square", a.square_vt(), a.square_ct()),
-            ("sqrt", a.sqrt_vt(), a.sqrt_ct()),
-            ("floor", a.floor_vt(), a.floor_ct()),
-            ("ceil", a.ceil_vt(), a.ceil_ct()),
-            ("round", a.round_vt(), a.round_ct()),
+            ("negate", -a, (-secret).expose()),
+            ("square", a.square(), secret.square().expose()),
+            ("sqrt", a.sqrt(), secret.sqrt().expose()),
+            ("floor", a.floor(), secret.floor().expose()),
+            ("ceil", a.ceil(), secret.ceil().expose()),
+            ("round", a.round(), secret.round().expose()),
         ];
         for (name, vt, ct) in singles {
             assert!(
@@ -200,8 +208,7 @@ macro_rules! check_from_signed {
         let value: $i = $value;
         $(
             let public = Scalar::<$f, $e>::from(value);
-            let wide = value as i128;
-            let ct = Scalar::<$f, $e>::ct_from_integer(wide.unsigned_abs(), value < 0, value == <$i>::MIN, <$i>::BITS as isize);
+            let ct = CtScalar::<$f, $e>::from(value).expose();
             assert!(
                 public.fraction == ct.fraction && public.exponent == ct.exponent,
                 "from {} {:#x} to F{}E{}: public = ({:#x}, {:#x}), ct = ({:#x}, {:#x})",
@@ -216,7 +223,7 @@ macro_rules! check_from_unsigned {
         let value: $u = $value;
         $(
             let public = Scalar::<$f, $e>::from(value);
-            let ct = Scalar::<$f, $e>::ct_from_integer(value as u128, false, false, <$u>::BITS as isize);
+            let ct = CtScalar::<$f, $e>::from(value).expose();
             assert!(
                 public.fraction == ct.fraction && public.exponent == ct.exponent,
                 "from {} {:#x} to F{}E{}: public = ({:#x}, {:#x}), ct = ({:#x}, {:#x})",
@@ -274,16 +281,13 @@ fn from_integers_wide_sampled() {
 macro_rules! check_circles {
     ($a:expr, $b:expr) => {{
         let (a, b) = ($a, $b);
-        let mut negated_vt = a;
-        negated_vt.circle_negate_vt();
-        let mut negated_ct = a;
-        negated_ct.circle_negate_ct();
+        let (ca, cb) = (CtCircle::new(a), CtCircle::new(b));
         let results = [
-            ("negate", negated_vt, negated_ct),
-            ("add", a.circle_add_circle_vt(&b), a.circle_add_circle_ct(&b)),
-            ("subtract", a.circle_subtract_circle_vt(&b), a.circle_subtract_circle_ct(&b)),
-            ("multiply", a.circle_multiply_circle_vt(&b), a.circle_multiply_circle_ct(&b)),
-            ("divide", a.circle_divide_circle_vt(&b), a.circle_divide_circle_ct(&b)),
+            ("negate", -a, (-ca).expose()),
+            ("add", a + b, (ca + cb).expose()),
+            ("subtract", a - b, (ca - cb).expose()),
+            ("multiply", a * b, (ca * cb).expose()),
+            ("divide", a / b, (ca / cb).expose()),
         ];
         for (name, vt, ct) in results {
             assert!(
